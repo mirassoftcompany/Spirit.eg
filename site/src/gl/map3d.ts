@@ -81,19 +81,22 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
       void main(){
         if (texture2D(uH, vUv).g < .5) discard;
         vec3 nm = texture2D(uN, vUv).rgb; vec2 nxz = nm.rg * 2. - 1.;
-        vec3 n = normalize(vec3(nxz.x, sqrt(max(0., 1. - dot(nxz, nxz))), nxz.y));
+        // from far away the relief is drawn steeper so it still reads at overview scale
+        float far = smoothstep(22., 75., distance(cameraPosition, vPos));
+        vec3 n = normalize(vec3(nxz.x * mix(1.3, 3.2, far), sqrt(max(0., 1. - dot(nxz, nxz))), nxz.y * mix(1.3, 3.2, far)));
         float cav = clamp((nm.b - .32) / .64, 0., 1.);
+        cav = clamp(.5 + (cav - .5) * mix(1., 1.7, far), 0., 1.);
         vec3 alb = texture2D(uA, vUv).rgb;
         float dif = max(dot(n, uSun), 0.);
         vec3 V = normalize(cameraPosition - vPos);
         vec3 sky = mix(vec3(.30, .24, .20), vec3(.62, .70, .80), n.y * .5 + .5);
-        vec3 col = alb * (vec3(1.55, 1.32, 1.05) * dif + sky * .42) * mix(.66, 1.14, cav);
+        vec3 col = alb * (vec3(1.7, 1.42, 1.1) * dif + sky * mix(.42, .3, far)) * mix(.62, 1.16, cav);
         // water (Lake Nasser, the Nile, the delta lakes): dark, cool pixels get a sky sheen
         float wet = smoothstep(.10, .02, max(alb.r, alb.g)) * step(alb.r, alb.b + .02);
         vec3 R = reflect(-uSun, vec3(0., 1., 0.));
         col = mix(col, vec3(.04, .12, .16) + vec3(1., .85, .6) * pow(max(dot(R, V), 0.), 80.) * 1.4 + vec3(.1, .18, .22) * (1. - V.y), wet);
         // soft warm haze with distance from the camera
-        col = mix(col, vec3(.55, .42, .30), smoothstep(45., 140., distance(cameraPosition, vPos)) * .22);
+        col = mix(col, vec3(.55, .42, .30), smoothstep(60., 160., distance(cameraPosition, vPos)) * .12);
         col *= 1. - uDim * .62 * smoothstep(3., 9., distance(vPos.xz, uFocus));
         col = mix(col, vec3(dot(col, vec3(.33))), uDim * .35 * smoothstep(2.6, 7., distance(vPos.xz, uFocus)));
         gl_FragColor = vec4(col, 1.);
