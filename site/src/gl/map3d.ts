@@ -106,7 +106,7 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
   })
   scene.add(new THREE.Mesh(geo, landTop))
   // the cut edge of the diorama: a thick slab of layered rock on a dark lacquered base with a gold inlay
-  const FLOOR = -3.6
+  const FLOOR = -0.9
   const ring = BORDER.map((ll) => toW(ll))
   let area = 0
   ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; area += p.x * q.z - q.x * p.z })
@@ -136,9 +136,9 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
         float lit = .38 + .9 * max(dot(n, uSun), 0.) + .12 * n.z;
         vec3 col = rock * lit;
         // lacquered base and gold inlay along the bottom
-        float base = step(y, ${(FLOOR + 0.32).toFixed(2)});
+        float base = step(y, ${(FLOOR + 0.14).toFixed(2)});
         col = mix(col, vec3(.035, .05, .055) * (.7 + .6 * max(dot(n, uSun), 0.)), base);
-        col += vec3(1., .82, .5) * smoothstep(.03, .0, abs(y - ${(FLOOR + 0.32).toFixed(2)})) * .9;
+        col += vec3(1., .82, .5) * smoothstep(.03, .0, abs(y - ${(FLOOR + 0.14).toFixed(2)})) * .9;
         col *= .75 + .25 * smoothstep(.0, .12, BASE_TOP - y);
         gl_FragColor = vec4(col, 1.);
         #include <tonemapping_fragment>
