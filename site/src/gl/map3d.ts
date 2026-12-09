@@ -1,6 +1,8 @@
 // 3D relief map of Egypt: a lit diorama the camera flies across as you scroll.
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { BORDER, NILE, ROSETTA, DAMIETTA, NASSER, PLACES, proj, W, H, type P } from '../map'
+import { buildLandmark, META, type Landmark } from './landmarks'
 
 const S = 10 // svg units per world unit
 const toW = (ll: P, y = 0) => { const [x, z] = proj(ll); return new THREE.Vector3((x - W / 2) / S, y, (z - H / 2) / S) }
@@ -55,40 +57,18 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
-// A landmark that rises over the place when the camera arrives: a transparent cutout if one exists,
-// otherwise the photo in a gilded arch frame.
-function landmarkTexture(src: string, cutout: boolean, onReady: () => void) {
-  const W2 = 512, H2 = 680, c = document.createElement('canvas'); c.width = W2; c.height = H2
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
-  const im = new Image()
-  im.onload = () => {
-    const g = c.getContext('2d')!
-    if (cutout) {
-      const k = Math.min(W2 / im.width, H2 / im.height)
-      g.drawImage(im, (W2 - im.width * k) / 2, H2 - im.height * k, im.width * k, im.height * k)
-    } else {
-      const m = 14, r = (W2 - 2 * m) / 2
-      const arch = (inset: number) => { g.beginPath(); g.moveTo(m + inset, H2 - m - inset); g.lineTo(m + inset, m + r); g.arc(W2 / 2, m + r, r - inset, Math.PI, 0); g.lineTo(W2 - m - inset, H2 - m - inset); g.closePath() }
-      g.save(); g.shadowColor = 'rgba(243,217,160,.55)'; g.shadowBlur = 18; arch(0); g.fillStyle = '#d9b26a'; g.fill(); g.restore()
-      g.save(); arch(5); g.clip()
-      const k = Math.max(W2 / im.width, H2 / im.height)
-      g.drawImage(im, (W2 - im.width * k) / 2, (H2 - im.height * k) / 2, im.width * k, im.height * k)
-      const gr = g.createLinearGradient(0, H2 * 0.6, 0, H2); gr.addColorStop(0, 'rgba(6,19,23,0)'); gr.addColorStop(1, 'rgba(6,19,23,.55)')
-      g.fillStyle = gr; g.fillRect(0, 0, W2, H2); g.restore()
-      arch(11); g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 1.5; g.stroke()
-    }
-    tex.needsUpdate = true; onReady()
-  }
-  im.src = src
-  return tex
-}
-
-export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean, cutouts: Record<string, string> = {}) {
+export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.5))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFShadowMap
   const scene = new THREE.Scene()
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+  scene.environmentIntensity = 0.18
+  pmrem.dispose()
   const BG = new THREE.Color('#061317')
   scene.background = BG
   const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 600)
@@ -141,8 +121,14 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
   const landSide = new THREE.MeshStandardMaterial({ color: '#3a2716', roughness: 0.9, metalness: 0.1 })
   const land = new THREE.Mesh(geo, [landTop, landSide])
   scene.add(land)
-  scene.add(new THREE.HemisphereLight('#ffe9c8', '#0b2328', 1.4))
-  const dir = new THREE.DirectionalLight('#ffd9a0', 2.2); dir.position.copy(light).multiplyScalar(50); scene.add(dir)
+  scene.add(new THREE.HemisphereLight('#ffe9c8', '#2a1a12', 0.75))
+  const key = new THREE.Vector3(-0.78, 0.5, 0.38).normalize()
+  const dir = new THREE.DirectionalLight('#ffd29a', 3.4); dir.position.copy(key).multiplyScalar(50); scene.add(dir, dir.target)
+  dir.castShadow = true
+  dir.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048)
+  Object.assign(dir.shadow.camera, { left: -4.5, right: 4.5, top: 6, bottom: -4.5, near: 1, far: 60 })
+  dir.shadow.bias = -0.0006; dir.shadow.normalBias = 0.02
+  const rim = new THREE.DirectionalLight('#9fe3ff', 0.9); rim.position.set(30, 25, -40); scene.add(rim)
 
   // ---- sea with gold survey grid
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -191,7 +177,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
     vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: /* glsl */ `uniform float uO; varying vec2 vUv; void main(){ gl_FragColor = vec4(vec3(1., .85, .55), (1. - vUv.y) * .85 * uO); }`,
   })
-  type Pin = { id: string; g: THREE.Group; ring: THREE.Mesh; spr: THREE.Sprite; beam: THREE.Mesh; mat: THREE.ShaderMaterial; el: HTMLElement; pos: THREE.Vector3; on: number; card: THREE.Sprite | null; lift: number }
+  type Pin = { id: string; g: THREE.Group; ring: THREE.Mesh; spr: THREE.Sprite; beam: THREE.Mesh; mat: THREE.ShaderMaterial; el: HTMLElement; pos: THREE.Vector3; on: number; model: Landmark | null; lift: number; face: number }
   const pins: Pin[] = PLACES.map((pl) => {
     const pos = toW(pl.ll, 0.28)
     const g = new THREE.Group(); g.position.copy(pos)
@@ -203,23 +189,33 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
     const dot = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff3d6', toneMapped: false }))
     dot.position.y = 0.01
     g.add(beam, spr, ring, dot)
-    let card: THREE.Sprite | null = null
-    if (pl.img) {
-      const cut = cutouts[pl.id]
-      const sm = new THREE.SpriteMaterial({ map: landmarkTexture(cut ?? `img/p/${pl.img}-s.webp`, !!cut, () => {}), transparent: true, depthWrite: false, toneMapped: false, opacity: 0 })
-      card = new THREE.Sprite(sm); card.center.set(0.5, 0); card.scale.set(0.001, 0.001, 1); card.position.y = 0.5; card.renderOrder = 5
-      g.add(card)
-    }
     scene.add(g)
     const el = document.createElement('div'); el.className = 'm3-label'; el.dataset.id = pl.id
     el.innerHTML = `<b>${pl.ja}</b><span>${pl.en}</span>`
     labels.appendChild(el)
-    return { id: pl.id, g, ring, spr, beam, mat, el, pos, on: 0, card, lift: 0 }
+    const st = steps.find((x) => x.id === pl.id)
+    return { id: pl.id, g, ring, spr, beam, mat, el, pos, on: 0, model: null, lift: 0, face: THREE.MathUtils.degToRad(st ? st.theta : 0) }
   })
+
+  // ---- 3D miniatures, built the first time they are needed (and the neighbours in idle time)
+  const PH = 0.42 // plinth height: the model group sits on top of it
+  function ensure(p: Pin) {
+    if (p.model || !META[p.id]) return
+    const m = buildLandmark(p.id, glow); if (!m) return
+    m.group.position.copy(p.pos).setY(p.pos.y + PH); m.group.visible = false; m.group.scale.setScalar(0.001)
+    scene.add(m.group); p.model = m
+  }
+  const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200))
+  const order = steps.map((s) => s.id).filter(Boolean) as string[]
+  function prefetch(id: string | null) {
+    const i = id ? order.indexOf(id) : -1
+    for (const j of [i + 1, i - 1, i + 2]) { const q = pins.find((x) => x.id === order[j]); if (q && !q.model) { idle(() => ensure(q)); } }
+  }
+  prefetch(null)
 
   // ---- camera rig
   const target = new THREE.Vector3(), camPos = new THREE.Vector3()
-  const focus = (id: string | null) => (id ? pins.find((p) => p.id === id)!.pos.clone().setY(0) : new THREE.Vector3(0, 0, 1.5))
+  const focus = (id: string | null) => (id ? pins.find((p) => p.id === id)!.pos.clone().setY(PH + 0.4 + (META[id]?.center ?? 0)) : new THREE.Vector3(0, 0, mobile ? -4.5 : 1.5))
   const keys = steps.map((s) => ({ ...s, t: focus(s.id) }))
   let progress = 0, smoothP = 0, active: string | null = null
   const ease = (x: number) => x * x * (3 - 2 * x)
@@ -242,34 +238,47 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
     w = canvas.clientWidth; h = canvas.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false)
-    if (mobile || w < 821) { camera.aspect = w / (h * 1.5); camera.setViewOffset(w, h * 1.5, 0, h * 0.5, w, h) }
+    if (mobile || w < 821) { camera.aspect = w / (h * 1.16); camera.setViewOffset(w, h * 1.16, 0, h * 0.16, w, h) }
     else { camera.aspect = (w * 1.36) / h; camera.setViewOffset(w * 1.36, h, w * 0.36, 0, w, h) }
     camera.updateProjectionMatrix()
   }
   const v = new THREE.Vector3()
+  let last = 0
   function frame() {
     const t = clock.getElapsedTime()
-    smoothP += (progress - smoothP) * 0.2
+    // frame-rate independent smoothing: k is the per-frame factor at 60 fps
+    const dt = Math.min(0.1, last ? t - last : 1 / 60); last = t
+    const kf = (f: number) => 1 - Math.pow(1 - f, dt * 60)
+    smoothP += (progress - smoothP) * kf(0.2)
     rig(smoothP)
     ;(sea.material as THREE.ShaderMaterial).uniforms.uTime.value = t
     nileMat.uniforms.uTime.value = t
     for (const p of pins) {
       const want = p.id === active ? 1 : active ? 0.25 : 0.7
-      p.on += (want - p.on) * 0.1
+      p.on += (want - p.on) * kf(0.1)
       const k = (t * 0.8 + p.pos.x * 0.1) % 1
       p.ring.scale.setScalar(1 + k * (1.5 + p.on * 2)); (p.ring.material as THREE.MeshBasicMaterial).opacity = (1 - k) * (0.4 + p.on * 0.6)
       p.beam.scale.y = 0.6 + p.on * 0.9; p.mat.uniforms.uO.value = 0.3 + p.on * 0.9
       p.spr.position.y = 2.4 * (0.6 + p.on * 0.9); p.spr.scale.setScalar(0.9 + p.on * 1.4)
-      const lw = p.id === active && p.card ? 1 : 0
-      p.lift += (lw - p.lift) * 0.12
-      if (p.card) {
-        const e = 1 - Math.pow(1 - p.lift, 3), H3 = 6.4
-        p.card.scale.set(H3 * 0.753 * e + 0.001, H3 * e + 0.001, 1)
-        p.card.position.y = 0.5 + (1 - e) * -1
-        ;(p.card.material as THREE.SpriteMaterial).opacity = Math.min(1, p.lift * 1.4)
-        p.card.visible = p.lift > 0.01
+      const want3 = p.id === active && META[p.id] ? 1 : 0
+      if (want3 && !p.model) { ensure(p); prefetch(p.id) }
+      p.lift += (want3 - p.lift) * kf(want3 ? 0.09 : 0.16); if (!want3 && p.lift < 0.04) p.lift = 0
+      let top = p.spr.position.y + 0.3
+      if (p.model) {
+        const m = p.model, x = Math.min(1, p.lift), e = x < 1 ? 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) : 1
+        m.group.visible = p.lift > 0.01
+        if (m.group.visible) {
+          m.group.scale.setScalar(Math.max(0.001, e))
+          m.group.position.y = p.pos.y + PH + 0.12 + (1 - x) * -0.9
+          m.group.rotation.y = p.face + Math.sin(t * 0.25) * 0.28
+          m.update?.(t)
+          if (p.lift > 0.5) { dir.target.position.copy(m.group.position); dir.position.copy(m.group.position).addScaledVector(key, 30) }
+        }
+        top = Math.max(top, p.pos.y + PH + 0.12 + m.top * e + 0.1)
+        p.beam.visible = p.spr.visible = p.lift < 0.3
       }
-      const top = p.card ? Math.max(p.spr.position.y + 0.3, 0.5 + 6.6 * (1 - Math.pow(1 - p.lift, 3))) : p.spr.position.y + 0.3
+      if (active && META[active] && p.id !== active) p.beam.visible = p.spr.visible = false
+      else if (!p.model) p.beam.visible = p.spr.visible = true
       v.copy(p.pos).setY(top).project(camera)
       const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h
       p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`

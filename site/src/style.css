@@ -167,23 +167,39 @@ body.menu-open { overflow: hidden; }
   width: max(100vw, 150svh); height: max(66.667vw, 100svh); container-type: size;
 }
 .h-bg, .h-fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.h-bg { animation: skyDrift 40s ease-in-out infinite alternate; transform-origin: 30% 60%; }
+@keyframes skyDrift { to { scale: 1.05; translate: -1.2% 0; } }
 .h-fg { z-index: 3; pointer-events: none; }
+/* warm sunset bloom behind the pyramid line, over the word */
+.h-glow {
+  position: absolute; z-index: 2; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(60cqw 18cqw at 62% 76%, rgba(255, 170, 90, .55), transparent 70%),
+    radial-gradient(30cqw 10cqw at 72% 74%, rgba(255, 210, 150, .5), transparent 70%);
+  animation: glow 6s ease-in-out infinite alternate;
+}
+@keyframes glow { from { opacity: .7; } to { opacity: 1; } }
+.h-front {
+  position: absolute; z-index: 3; pointer-events: none; will-change: transform;
+  width: 31%; left: 36.5%; top: 71.5%;
+  filter: drop-shadow(0 0 1px rgba(255, 190, 140, .35));
+}
 .h-word {
-  position: absolute; z-index: 2; left: 0; width: 86%; bottom: 35%;
+  position: absolute; z-index: 2; left: 0; width: 100%; bottom: 43.5%;
   display: flex; justify-content: center; clip-path: inset(-80% -10% 0 -10%); padding-top: 4cqw;
-  font: 700 19cqw/.8 var(--f-latin); letter-spacing: .01em; will-change: transform;
+  font: 700 19cqw/.8 var(--f-latin); letter-spacing: .02em; will-change: transform;
 }
 .h-word span {
   display: block;
-  background: linear-gradient(180deg, #fffdf8 0%, #fff3df 45%, #ffd9a8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fff6ea 50%, #ffe0bd 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 6px 30px rgba(70, 10, 30, .45)) drop-shadow(0 0 2px rgba(255, 255, 255, .3));
+  filter: drop-shadow(0 4px 24px rgba(60, 10, 50, .55)) drop-shadow(0 0 1px rgba(80, 20, 40, .5));
 }
 .hero-shade {
   position: absolute; inset: 0; z-index: 4; pointer-events: none;
   background:
     linear-gradient(180deg, rgba(20, 8, 20, .5) 0%, transparent 18%),
-    linear-gradient(0deg, rgba(6, 19, 23, .96) 0%, rgba(6, 19, 23, .55) 18%, transparent 34%);
+    linear-gradient(0deg, rgba(6, 19, 23, .94) 0%, rgba(6, 19, 23, .45) 14%, transparent 28%);
 }
 .hero-tate {
   position: absolute; z-index: 5; top: calc(var(--nav-h) + 40px); right: var(--edge);
@@ -516,8 +532,9 @@ img { -webkit-user-drag: none; pointer-events: none; }
   .nav-cta { display: none; }
   .sec-head.split { grid-template-columns: 1fr; }
   /* mobile: frame the great pyramid; the word sits in the sky just above its tip */
-  .hero-stage { transform: translate(-62%, -50%); }
-  .h-word { left: calc(62% - 50vw); right: auto; width: 100vw; font-size: 25vw; padding-top: 3vw; bottom: 43%; }
+  .hero-stage { transform: translate(-64%, -50%); }
+  .h-word { left: calc(64% - 50vw); right: auto; width: 100vw; font-size: 25vw; padding-top: 3vw; bottom: 54%; }
+  .h-front { width: 21%; left: 51%; top: 66.5%; }
   .m3-card { left: var(--edge); right: var(--edge); top: auto; bottom: 74px; translate: none; width: auto; grid-template-columns: 96px 1fr; align-items: center; border-radius: 22px; }
   .m3-fig { aspect-ratio: 3 / 4; margin: 10px 0 10px 10px; }
   .m3-body { padding: 12px 16px 14px 4px; gap: 4px; }
@@ -570,3 +587,8 @@ img { -webkit-user-drag: none; pointer-events: none; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .marquee-track { animation: none; }
 }
+
+/* framed photos: hidden until loaded, then frame + photo appear together */
+.wait { filter: opacity(0); }
+.shown { animation: frameIn .7s cubic-bezier(.2, .7, .2, 1); }
+@keyframes frameIn { from { filter: opacity(0); } to { filter: opacity(1); } }

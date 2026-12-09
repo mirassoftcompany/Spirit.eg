@@ -23,6 +23,21 @@ const t = (k: string) => dict[lang][k] ?? k
 const glOK = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()
 if (!glOK) document.documentElement.classList.add('no-gl')
 
+/* Frames never show empty: a framed photo stays hidden until its image has loaded, then both fade in together. */
+const FRAMED = 'figure > img, .tour > img, .dcard img'
+function hold(im: HTMLImageElement) {
+  const f = im.parentElement
+  if (!f || (im.complete && im.naturalWidth)) return
+  f.classList.add('wait')
+  const done = () => { f.classList.remove('wait'); f.classList.add('shown') }
+  im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true })
+}
+new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+  if (n instanceof HTMLImageElement && n.matches(FRAMED)) hold(n)
+  else if (n instanceof HTMLElement) n.querySelectorAll<HTMLImageElement>(FRAMED).forEach(hold)
+}))).observe(document.body, { childList: true, subtree: true })
+document.querySelectorAll<HTMLImageElement>(FRAMED).forEach(hold)
+
 /* ================= build ================= */
 const MARQ = ['ギザ', 'GIZA', 'ルクソール', 'LUXOR', 'アスワン', 'ASWAN', 'アブシンベル', 'ABU SIMBEL', '白砂漠', 'WHITE DESERT', '紅海', 'RED SEA', 'カイロ', 'CAIRO']
 const marq = MARQ.map((w, i) => `<span class="${i % 2 ? 'mq-l' : 'mq-j'}">${w}</span><i>✦</i>`).join('')
@@ -68,13 +83,13 @@ $('[data-tours]').innerHTML = TOURS.map((x, i) => `
 /* ================= 3D map: steps, card, rail ================= */
 const STEPS: Step[] = [
   { id: null, d: 96, phi: 36, theta: 0 },
-  { id: 'cairo', d: 24, phi: 52, theta: -14 },
-  { id: 'white', d: 27, phi: 50, theta: 12 },
-  { id: 'luxor', d: 24, phi: 54, theta: -8 },
-  { id: 'aswan', d: 22, phi: 52, theta: 14 },
-  { id: 'abusimbel', d: 24, phi: 50, theta: -10 },
-  { id: 'hurghada', d: 26, phi: 52, theta: 18 },
-  { id: 'sinai', d: 26, phi: 50, theta: -6 },
+  { id: 'cairo', d: 15, phi: 60, theta: -16 },
+  { id: 'white', d: 15, phi: 58, theta: 14 },
+  { id: 'luxor', d: 19, phi: 64, theta: -10 },
+  { id: 'aswan', d: 15, phi: 60, theta: 16 },
+  { id: 'abusimbel', d: 15, phi: 62, theta: -8 },
+  { id: 'hurghada', d: 15, phi: 58, theta: 18 },
+  { id: 'sinai', d: 16, phi: 60, theta: -12 },
 ]
 let mapStep = -1
 function renderCard(i: number) {
@@ -265,7 +280,7 @@ function setupMap() {
   if (!glOK) return
   lazy('#places', async () => {
     const { createMap } = await import('./gl/map3d')
-    const m = createMap($('[data-map3d]'), $('[data-m3-labels]'), mobile ? STEPS.map((x) => ({ ...x, d: x.d * (x.id ? 1.7 : 1.45) })) : STEPS, mobile)
+    const m = createMap($('[data-map3d]'), $('[data-m3-labels]'), mobile ? STEPS.map((x) => ({ ...x, d: x.d * (x.id ? 1.75 : 1.62) })) : STEPS, mobile)
     api = m; m.setProgress(mapST!.progress)
     runWhileVisible('#places', m)
     if (ScrollTrigger.isInViewport('#places')) m.start()
@@ -348,7 +363,7 @@ if (reduce) {
     .from('.loader-mark b', { y: 20, opacity: 0, duration: 0.6 }, '-=0.3')
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, '+=0.15')
     .set(loader, { display: 'none' })
-    .from('.h-bg, .h-fg', { scale: 1.22, duration: 2.4, ease: 'power3.out' }, '<')
+    .from('.h-bg, .h-fg, .h-front', { scale: 1.22, duration: 2.4, ease: 'power3.out' }, '<')
     .from('.h-word span', { yPercent: 115, duration: 1.8, stagger: 0.09, ease: 'expo.out' }, '<0.3')
     .from('.hero-copy > *', { y: 30, opacity: 0, duration: 1, stagger: 0.08 }, '<0.5')
     .from('.hero-stats > div', { y: 24, opacity: 0, duration: 0.9, stagger: 0.07 }, '<0.1')
@@ -357,7 +372,7 @@ if (reduce) {
     .add(startTimer)
 
   if (fine) {
-    const planes: [string, number][] = [['.h-bg', 10], ['.h-word', 22], ['.h-fg', 34]]
+    const planes: [string, number][] = [['.h-bg', 8], ['.h-word', 20], ['.h-fg', 32], ['.h-front', 52]]
     const qs = planes.map(([s, d]) => [gsap.quickTo(s, 'x', { duration: 1.2, ease: 'power3' }), gsap.quickTo(s, 'y', { duration: 1.2, ease: 'power3' }), d] as const)
     $('.hero').addEventListener('pointermove', (e) => {
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5
@@ -369,6 +384,7 @@ if (reduce) {
     .to('.h-word', { yPercent: 55, ease: 'none' }, 0)
     .to('.h-bg', { yPercent: 6, scale: 1.04, ease: 'none' }, 0)
     .to('.h-fg', { scale: 1.12, yPercent: -2, ease: 'none' }, 0)
+    .to('.h-front', { scale: 1.3, xPercent: -18, yPercent: 10, ease: 'none' }, 0)
     .to('.hero-ui', { yPercent: -30, opacity: 0, ease: 'none' }, 0)
 
   gsap.fromTo('.intro-text', { '--p': -20 }, {
@@ -410,5 +426,7 @@ addEventListener('load', () => {
   idle(() => {
     if (glOK) { import('./gl/map3d'); import('./gl/water') }
     ;['hero-s', ...PLACES.filter((p) => p.img).map((p) => p.img + '-s'), 'gizaday', 'sunpyr', 'cruise'].forEach((n) => { const i = new Image(); i.src = img(n) })
+    // then everything framed further down, so frames and photos are ready before the visitor gets there
+    idle(() => $$<HTMLImageElement>('img[loading="lazy"]').forEach((i) => { i.loading = 'eager' }))
   })
 })
