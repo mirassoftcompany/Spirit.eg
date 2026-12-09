@@ -83,7 +83,15 @@ $('[data-tours]').innerHTML = TOURS.map((x, i) => `
 /* ================= 3D map: steps, card, rail ================= */
 // Photoreal miniature renders (transparent WebP in public/img/m/). A place listed here shows its render;
 // any other place falls back to the procedural 3D model.
-const MINIS: Record<string, string> = {}
+const MINIS: Record<string, { src: string; aspect: number }> = {
+  cairo: { src: 'img/m/giza.webp', aspect: 0.521 },
+  white: { src: 'img/m/white.webp', aspect: 0.636 },
+  luxor: { src: 'img/m/luxor.webp', aspect: 0.838 },
+  aswan: { src: 'img/m/aswan.webp', aspect: 0.541 },
+  abusimbel: { src: 'img/m/abusimbel.webp', aspect: 0.662 },
+  hurghada: { src: 'img/m/hurghada.webp', aspect: 0.791 },
+  sinai: { src: 'img/m/sinai.webp', aspect: 0.684 },
+}
 
 const STEPS: Step[] = [
   { id: null, d: 96, phi: 36, theta: 0 },
@@ -430,6 +438,7 @@ addEventListener('load', () => {
   idle(() => {
     if (glOK) { import('./gl/map3d'); import('./gl/water') }
     ;['hero-s', ...PLACES.filter((p) => p.img).map((p) => p.img + '-s'), 'gizaday', 'sunpyr', 'cruise'].forEach((n) => { const i = new Image(); i.src = img(n) })
+    Object.values(MINIS).forEach((m) => { const i = new Image(); i.src = m.src })
     // then everything framed further down, so frames and photos are ready before the visitor gets there
     idle(() => $$<HTMLImageElement>('img[loading="lazy"]').forEach((i) => { i.loading = 'eager' }))
   })

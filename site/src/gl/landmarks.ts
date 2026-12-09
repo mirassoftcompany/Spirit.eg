@@ -461,19 +461,21 @@ export const META: Record<string, { top: number; center: number }> = {
   abusimbel: { top: 2.55, center: 1.1 }, hurghada: { top: 1.0, center: 0.4 }, sinai: { top: 3.2, center: 1.3 },
 }
 
-// A photoreal miniature render (transparent PNG/WebP) standing on the map, with a soft contact shadow.
-export function buildMini(src: string, height: number): Landmark {
-  const g = new THREE.Group()
-  const tex = new THREE.TextureLoader().load(src, (t) => { const im = t.image as HTMLImageElement; spr.scale.set(height * im.width / im.height, height, 1) })
+// A photoreal miniature render (transparent WebP) standing on the map, with a soft contact shadow.
+// `aspect` is the image's height / width; the ground of the diorama sits about a fifth up from its bottom edge.
+export const MINI_BASE = 0.2
+export function buildMini(src: string, width: number, aspect: number): Landmark {
+  const g = new THREE.Group(), height = width * aspect
+  const tex = new THREE.TextureLoader().load(src)
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
-  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false }))
-  spr.center.set(0.5, 0.06); spr.scale.set(height, height, 1); spr.renderOrder = 8; g.add(spr)
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false }))
+  spr.center.set(0.5, MINI_BASE); spr.scale.set(width, height, 1); spr.renderOrder = 10; g.add(spr)
   const c = document.createElement('canvas'); c.width = c.height = 128
   const x = c.getContext('2d')!, gr = x.createRadialGradient(64, 64, 0, 64, 64, 64)
-  gr.addColorStop(0, 'rgba(20,10,5,.55)'); gr.addColorStop(1, 'rgba(20,10,5,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128)
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(height * 1.3, height * 0.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }))
-  sh.position.y = 0.02; g.add(sh)
-  return { group: g, top: height * 0.94, center: height * 0.42 }
+  gr.addColorStop(0, 'rgba(10,6,4,.6)'); gr.addColorStop(0.6, 'rgba(10,6,4,.3)'); gr.addColorStop(1, 'rgba(10,6,4,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128)
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.1, width * 0.75).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }))
+  sh.position.y = 0.03; sh.renderOrder = 9; g.add(sh)
+  return { group: g, top: height * (1 - MINI_BASE), center: height * (0.5 - MINI_BASE) }
 }
 
 export function buildLandmark(id: string, glow: THREE.Texture): Landmark | null {
