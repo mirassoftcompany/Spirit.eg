@@ -118,7 +118,7 @@ const MINIS: Record<string, { src: string; aspect: number; base: number }> = {
 }
 
 const STEPS: Step[] = [
-  { id: null, d: 96, phi: 36, theta: 0 },
+  { id: null, d: 96, phi: 42, theta: 0 },
   { id: 'cairo', d: 19, phi: 60, theta: -16 },
   { id: 'white', d: 19, phi: 58, theta: 14 },
   { id: 'luxor', d: 23, phi: 64, theta: -10 },

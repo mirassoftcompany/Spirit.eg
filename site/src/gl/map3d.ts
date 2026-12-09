@@ -105,30 +105,45 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
       }`,
   })
   scene.add(new THREE.Mesh(geo, landTop))
-  // the cut edge of the diorama: layered earth from the coastline down to the sea floor
+  // the cut edge of the diorama: a thick slab of layered rock on a dark lacquered base with a gold inlay
+  const FLOOR = -3.6
   const ring = BORDER.map((ll) => toW(ll))
-  const wp: number[] = [], wi: number[] = [], wv: number[] = []
-  let acc = 0
+  let area = 0
+  ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; area += p.x * q.z - q.x * p.z })
+  const sgn = area > 0 ? -1 : 1
+  const wp: number[] = [], wn: number[] = []
   ring.forEach((p, i) => {
-    if (i) acc += p.distanceTo(ring[i - 1])
-    wp.push(p.x, elev(p.x, p.z) + 0.01, p.z, p.x, -0.26, p.z); wv.push(acc, 1, acc, 0)
-    const j = (i + 1) % ring.length; wi.push(i * 2, i * 2 + 1, j * 2, j * 2, i * 2 + 1, j * 2 + 1)
+    const q = ring[(i + 1) % ring.length]
+    const dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * sgn, nz = (dx / l) * sgn
+    const pt = elev(p.x, p.z) + 0.01, qt = elev(q.x, q.z) + 0.01
+    wp.push(p.x, pt, p.z, p.x, FLOOR, p.z, q.x, qt, q.z, q.x, qt, q.z, p.x, FLOOR, p.z, q.x, FLOOR, q.z)
+    for (let k = 0; k < 6; k++) wn.push(nx, 0, nz)
   })
   const wall = new THREE.BufferGeometry()
-  wall.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wall.setAttribute('uv', new THREE.Float32BufferAttribute(wv, 2)); wall.setIndex(wi)
+  wall.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wall.setAttribute('normal', new THREE.Float32BufferAttribute(wn, 3))
   scene.add(new THREE.Mesh(wall, new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `varying vec3 vPos; void main(){ vec4 wp = modelMatrix * vec4(position, 1.); vPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: /* glsl */ `varying vec3 vPos;
+    uniforms: { uSun: { value: sun } },
+    vertexShader: /* glsl */ `varying vec3 vPos; varying vec3 vN; void main(){ vN = normal; vec4 wp = modelMatrix * vec4(position, 1.); vPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: /* glsl */ `uniform vec3 uSun; varying vec3 vPos; varying vec3 vN;
       ${GLSL_NOISE}
       void main(){
-        float y = vPos.y; float w = fbm(vec2((vPos.x + vPos.z) * 2.2, y * 6.));
-        float band = fract(y * 14. + w * 1.2);
-        vec3 col = mix(vec3(.30, .20, .12), vec3(.46, .33, .20), smoothstep(.2, .8, band));
-        col *= .45 + .55 * smoothstep(-.26, .3, y); // wet and shadowed at the waterline
+        float y = vPos.y; vec3 n = normalize(gl_FrontFacing ? vN : -vN);
+        float w = fbm(vec2((vPos.x + vPos.z) * 1.4, y * 3.));
+        float band = fract(y * 4.5 + w * 1.4);
+        vec3 rock = mix(vec3(.34, .22, .13), vec3(.58, .42, .26), smoothstep(.15, .85, band));
+        rock = mix(rock, vec3(.24, .15, .09), smoothstep(-.2, -1.2, y) * .6); // deeper strata are darker
+        float lit = .38 + .9 * max(dot(n, uSun), 0.) + .12 * n.z;
+        vec3 col = rock * lit;
+        // lacquered base and gold inlay along the bottom
+        float base = step(y, ${(FLOOR + 0.32).toFixed(2)});
+        col = mix(col, vec3(.035, .05, .055) * (.7 + .6 * max(dot(n, uSun), 0.)), base);
+        col += vec3(1., .82, .5) * smoothstep(.03, .0, abs(y - ${(FLOOR + 0.32).toFixed(2)})) * .9;
+        col *= .75 + .25 * smoothstep(.0, .12, BASE_TOP - y);
         gl_FragColor = vec4(col, 1.);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }`,
+      }`.replace('BASE_TOP', '10.'),
   })))
   scene.add(new THREE.HemisphereLight('#ffe9c8', '#2a1a12', 0.75))
   const key = new THREE.Vector3(-0.78, 0.5, 0.38).normalize()
@@ -157,7 +172,7 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
         #include <colorspace_fragment>
       }`,
   }))
-  sea.position.y = -0.2
+  sea.position.y = FLOOR - 0.06
   scene.add(sea)
 
   // ---- gold coastline and glow
