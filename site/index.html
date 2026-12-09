@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spirit Egypt Tours｜エジプト専門・日本語ツアー</title>
+  <meta name="description" content="日本語ガイドが同行するエジプト旅行。ピラミッド、ナイル川クルーズ、アブシンベル。許可証・ホテル・移動をすべて手配します。" />
+  <meta name="theme-color" content="#F3EDE2" />
+  <meta property="og:title" content="Spirit Egypt Tours" />
+  <meta property="og:description" content="エジプト専門・日本語でご案内するツアー" />
+  <meta property="og:image" content="/img/og-share.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" data-nav>
+    <a class="brand" href="#top" aria-label="Spirit Egypt Tours">
+      <span class="seal" aria-hidden="true">魂</span>
+      <span class="brand-name">Spirit Egypt<small>TOURS</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#tours" data-i18n="nav.tours">ツアー</a>
+      <a href="#top" data-i18n="nav.places">名所</a>
+      <a href="#journal" data-i18n="nav.journal">ジャーナル</a>
+      <a href="#cta" data-i18n="nav.faq">よくある質問</a>
+    </nav>
+    <div class="nav-end">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn-ink btn-sm nav-cta" href="#cta" data-i18n="nav.cta">無料相談</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-i18n-aria="nav.menu" aria-label="メニュー"><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="#tours" data-i18n="nav.tours">ツアー</a>
+    <a href="#top" data-i18n="nav.places">名所</a>
+    <a href="#journal" data-i18n="nav.journal">ジャーナル</a>
+    <a href="#cta" data-i18n="nav.faq">よくある質問</a>
+    <a class="btn btn-ink" href="#cta" data-i18n="nav.cta">無料相談</a>
+  </div>
+
+  <main id="main">
+    <!-- 1. Hero: the map of Egypt draws itself -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker" data-enter data-i18n="hero.kicker">エジプト専門・日本語でご案内</p>
+          <h1 class="display" data-enter data-i18n="hero.title">悠久の国へ、<br>日本語で旅する。</h1>
+          <p class="lead" data-enter data-i18n="hero.lead"></p>
+          <div class="actions" data-enter>
+            <a class="btn btn-ink" href="#tours"><span data-i18n="hero.primary">ツアーを見る</span><i class="arrow" aria-hidden="true"></i></a>
+            <a class="btn btn-line" href="#cta" data-i18n="hero.secondary">旅の相談をする</a>
+          </div>
+          <dl class="facts" data-enter>
+            <div><dt data-i18n="hero.fact1n">6</dt><dd data-i18n="hero.fact1"></dd></div>
+            <div><dt data-i18n="hero.fact2n">9</dt><dd data-i18n="hero.fact2"></dd></div>
+            <div><dt data-i18n="hero.fact3n">24h</dt><dd data-i18n="hero.fact3"></dd></div>
+          </dl>
+        </div>
+        <div class="hero-map">
+          <div class="map-wrap" data-map></div>
+          <div class="place-card" data-card aria-live="polite">
+            <p class="pc-name"></p><p class="pc-desc"></p>
+          </div>
+          <p class="map-hint" data-i18n="map.hint"></p>
+        </div>
+      </div>
+      <p class="tategaki" aria-hidden="true" data-i18n="hero.vertical">エジプト・アラブ共和国</p>
+      <a class="scroll-cue" href="#giza"><span data-i18n="hero.scroll">スクロール</span><i></i></a>
+    </section>
+
+    <!-- 2. Giza: pinned scroll scene -->
+    <section class="chapter chapter-giza" id="giza" data-scene="giza">
+      <div class="pin">
+        <div data-giza></div>
+        <div class="wrap chapter-copy">
+          <div class="panel p1">
+            <p class="label" data-i18n="giza.label"></p>
+            <h2 class="display" data-i18n="giza.title"></h2>
+            <p data-i18n="giza.body"></p>
+            <dl class="mini-facts">
+              <div><dt data-i18n="giza.stat1"></dt><dd data-i18n="giza.stat1l"></dd></div>
+              <div><dt data-i18n="giza.stat2"></dt><dd data-i18n="giza.stat2l"></dd></div>
+            </dl>
+          </div>
+          <div class="panel p2">
+            <p class="label" data-i18n="giza.label"></p>
+            <h2 class="display" data-i18n="giza.title2"></h2>
+            <p data-i18n="giza.body2"></p>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 3. Nile: pinned scroll scene -->
+    <section class="chapter chapter-nile" id="nile" data-scene="nile">
+      <div class="pin">
+        <div data-nile></div>
+        <div class="wrap chapter-copy">
+          <div class="panel p1">
+            <p class="label" data-i18n="nile.label"></p>
+            <h2 class="display" data-i18n="nile.title"></h2>
+            <p data-i18n="nile.body"></p>
+          </div>
+          <div class="panel p2">
+            <p class="label" data-i18n="nile.label"></p>
+            <h2 class="display" data-i18n="nile.title2"></h2>
+            <p data-i18n="nile.body2"></p>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 4. Tours -->
+    <section class="tours" id="tours">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="label" data-i18n="tours.label"></p>
+            <h2 class="display" data-i18n="tours.title"></h2>
+          </div>
+          <p class="sec-lead" data-i18n="tours.lead"></p>
+        </div>
+        <div class="tour-grid" data-tours></div>
+      </div>
+    </section>
+
+    <!-- 5. Why us + booking flow -->
+    <section class="why">
+      <div class="wrap why-grid">
+        <div>
+          <p class="label" data-i18n="why.label"></p>
+          <h2 class="display" data-i18n="why.title"></h2>
+        </div>
+        <ol class="why-list">
+          <li><span class="num">一</span><div><h3 data-i18n="why.1t"></h3><p data-i18n="why.1"></p></div></li>
+          <li><span class="num">二</span><div><h3 data-i18n="why.2t"></h3><p data-i18n="why.2"></p></div></li>
+          <li><span class="num">三</span><div><h3 data-i18n="why.3t"></h3><p data-i18n="why.3"></p></div></li>
+          <li><span class="num">四</span><div><h3 data-i18n="why.4t"></h3><p data-i18n="why.4"></p></div></li>
+        </ol>
+      </div>
+      <div class="wrap flow">
+        <p class="label" data-i18n="flow.label"></p>
+        <ol class="flow-steps">
+          <li><b>01</b><h3 data-i18n="flow.1t"></h3><p data-i18n="flow.1"></p></li>
+          <li><b>02</b><h3 data-i18n="flow.2t"></h3><p data-i18n="flow.2"></p></li>
+          <li><b>03</b><h3 data-i18n="flow.3t"></h3><p data-i18n="flow.3"></p></li>
+          <li><b>04</b><h3 data-i18n="flow.4t"></h3><p data-i18n="flow.4"></p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 6. Journal -->
+    <section class="journal" id="journal">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="label" data-i18n="journal.label"></p>
+            <h2 class="display" data-i18n="journal.title"></h2>
+          </div>
+        </div>
+        <div class="journal-grid">
+          <a class="post" href="#journal"><figure class="ph" data-tone="sand"><img src="/img/journal-mosque.png" alt="" loading="lazy" decoding="async"></figure><p class="cat" data-i18n="journal.1c"></p><h3 data-i18n="journal.1"></h3></a>
+          <a class="post" href="#journal"><figure class="ph" data-tone="sun"><img src="/img/journal-summer.png" alt="" loading="lazy" decoding="async"></figure><p class="cat" data-i18n="journal.2c"></p><h3 data-i18n="journal.2"></h3></a>
+          <a class="post" href="#journal"><figure class="ph" data-tone="stone"><img src="/img/journal-gem.png" alt="" loading="lazy" decoding="async"></figure><p class="cat" data-i18n="journal.3c"></p><h3 data-i18n="journal.3"></h3></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Closing -->
+    <section class="cta" id="cta">
+      <figure class="cta-bg ph" data-tone="dusk"><img src="/img/cta-aswan.png" alt="" loading="lazy" decoding="async"></figure>
+      <div class="wrap cta-inner">
+        <h2 class="display" data-i18n="cta.title"></h2>
+        <p data-i18n="cta.body"></p>
+        <div class="actions">
+          <a class="btn btn-paper" href="#cta"><span data-i18n="cta.primary"></span><i class="arrow" aria-hidden="true"></i></a>
+          <a class="btn btn-line-light" href="#cta" data-i18n="cta.secondary"></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div>
+        <a class="brand" href="#top"><span class="seal" aria-hidden="true">魂</span><span class="brand-name">Spirit Egypt<small>TOURS</small></span></a>
+        <p class="foot-tag" data-i18n="foot.tagline"></p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#top" data-i18n="foot.company"></a>
+        <a href="#top" data-i18n="foot.cancel"></a>
+        <a href="#top" data-i18n="foot.privacy"></a>
+        <a href="#top" data-i18n="foot.legal"></a>
+        <a href="#cta" data-i18n="foot.contact"></a>
+      </nav>
+    </div>
+    <div class="wrap foot-base"><span>© 2026 Spirit Egypt Tours</span><span data-i18n="foot.note"></span></div>
+  </footer>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
