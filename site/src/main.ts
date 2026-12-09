@@ -27,7 +27,7 @@ const TOURS = [
 ]
 $('[data-tours]').innerHTML = TOURS.map((t, i) => `
   <a class="tour" href="#cta">
-    <figure class="ph" data-tone="${t.tone}"><img src="/img/${t.img}" alt="" loading="lazy" decoding="async"></figure>
+    <figure class="ph" data-tone="${t.tone}"><img src="img/${t.img}" alt="" loading="lazy" decoding="async"></figure>
     <div class="tour-body">
       <p class="tour-meta"><span class="idx">0${i + 1}</span><span data-i18n="tour.${t.k}.d"></span></p>
       <h3 data-i18n="tour.${t.k}"></h3>

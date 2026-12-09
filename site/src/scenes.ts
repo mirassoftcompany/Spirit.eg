@@ -5,7 +5,7 @@ const VB = 'viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"'
 const layer = (cls: string, img: string, svg: string, alt = '') => `
   <div class="layer ${cls}">
     ${svg ? `<svg class="stand-in" ${VB} aria-hidden="true">${svg}</svg>` : ''}
-    <img src="/img/${img}" alt="${alt}" decoding="async" loading="lazy" data-slot="${img}">
+    <img src="img/${img}" alt="${alt}" decoding="async" loading="lazy" data-slot="${img}">
   </div>`
 
 /* ---------- Giza ---------- */
@@ -55,7 +55,7 @@ export function gizaScene(): string {
   <div class="scene" aria-hidden="true">
     <div class="layer l-sky">
       <svg class="stand-in" ${VB}>${gizaSky}</svg>
-      <img src="/img/giza-sky.png" alt="" decoding="async" loading="lazy" data-slot="giza-sky.png">
+      <img src="img/giza-sky.png" alt="" decoding="async" loading="lazy" data-slot="giza-sky.png">
       <div class="sky-night"></div>
     </div>
     ${layer('l-pyr', 'giza-pyramids.png', gizaPyramids)}
