@@ -54,18 +54,19 @@ export interface Place {
   dja: string
   den: string
   side: 'l' | 'r'
+  img?: string
 }
 
 export const PLACES: Place[] = [
-  { id: 'cairo', ll: [31.2, 30.0], ja: 'カイロ・ギザ', en: 'Cairo & Giza', dja: 'ピラミッド、スフィンクス、大エジプト博物館', den: 'Pyramids, the Sphinx, Grand Egyptian Museum', side: 'r' },
+  { id: 'cairo', img: 'cairo', ll: [31.2, 30.0], ja: 'カイロ・ギザ', en: 'Cairo & Giza', dja: 'ピラミッド、スフィンクス、大エジプト博物館', den: 'Pyramids, the Sphinx, Grand Egyptian Museum', side: 'r' },
   { id: 'alex', ll: [29.9, 31.2], ja: 'アレクサンドリア', en: 'Alexandria', dja: '地中海の港町と新図書館', den: 'Mediterranean port and its new library', side: 'l' },
   { id: 'siwa', ll: [25.52, 29.2], ja: 'シーワ・オアシス', en: 'Siwa Oasis', dja: '塩湖とヤシの森の砂漠の村', den: 'Salt lakes and palm groves in the desert', side: 'r' },
-  { id: 'white', ll: [28.1, 27.3], ja: '白砂漠', en: 'White Desert', dja: '白い岩が並ぶ星空のキャンプ', den: 'Chalk rocks and a night under the stars', side: 'r' },
+  { id: 'white', img: 'white', ll: [28.1, 27.3], ja: '白砂漠', en: 'White Desert', dja: '白い岩が並ぶ星空のキャンプ', den: 'Chalk rocks and a night under the stars', side: 'r' },
   { id: 'sinai', ll: [34.3, 27.95], ja: 'シナイ山・紅海', en: 'Sinai & Red Sea', dja: 'シナイ山の日の出とダイビング', den: 'Sunrise on Mount Sinai and diving', side: 'r' },
-  { id: 'hurghada', ll: [33.8, 27.25], ja: 'フルガダ', en: 'Hurghada', dja: '紅海のビーチリゾート', den: 'Red Sea beach resort', side: 'r' },
-  { id: 'luxor', ll: [32.64, 25.69], ja: 'ルクソール', en: 'Luxor', dja: '王家の谷とカルナック神殿', den: 'Valley of the Kings and Karnak', side: 'l' },
-  { id: 'aswan', ll: [32.9, 24.09], ja: 'アスワン', en: 'Aswan', dja: 'フェルーカとヌビアの村', den: 'Feluccas and Nubian villages', side: 'r' },
-  { id: 'abusimbel', ll: [31.62, 22.34], ja: 'アブシンベル', en: 'Abu Simbel', dja: 'ラムセス2世の大神殿', den: 'The great temple of Ramesses II', side: 'l' },
+  { id: 'hurghada', img: 'reef', ll: [33.8, 27.25], ja: 'フルガダ', en: 'Hurghada', dja: '紅海のビーチリゾート', den: 'Red Sea beach resort', side: 'r' },
+  { id: 'luxor', img: 'karnak', ll: [32.64, 25.69], ja: 'ルクソール', en: 'Luxor', dja: '王家の谷とカルナック神殿', den: 'Valley of the Kings and Karnak', side: 'l' },
+  { id: 'aswan', img: 'felucca', ll: [32.9, 24.09], ja: 'アスワン', en: 'Aswan', dja: 'フェルーカとヌビアの村', den: 'Feluccas and Nubian villages', side: 'r' },
+  { id: 'abusimbel', img: 'abusimbel2', ll: [31.62, 22.34], ja: 'アブシンベル', en: 'Abu Simbel', dja: 'ラムセス2世の大神殿', den: 'The great temple of Ramesses II', side: 'l' },
 ]
 
 export function mapSVG(): string {
@@ -75,6 +76,7 @@ export function mapSVG(): string {
     const anchor = p.side === 'r' ? 'start' : 'end'
     return `<g class="pin" data-place="${p.id}" style="--i:${i}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${p.ja} / ${p.en}">
       <circle class="pin-hit" r="16"/>
+      <circle class="pin-halo" r="11" filter="url(#glow)"/>
       <circle class="pin-ring" r="9"/>
       <circle class="pin-dot" r="3.6"/>
       <text class="pin-ja" x="${dx}" y="-1" text-anchor="${anchor}">${p.ja}</text>
@@ -87,19 +89,27 @@ export function mapSVG(): string {
       <linearGradient id="nileG" x1="0" y1="1" x2="0" y2="0">
         <stop offset="0" stop-color="#2b4c78"/><stop offset="1" stop-color="#1f3a5f"/>
       </linearGradient>
-      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-        <line x1="0" y1="0" x2="0" y2="7" stroke="#1f3a5f" stroke-opacity=".16" stroke-width="1"/>
+      <linearGradient id="landG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2c6066"/><stop offset=".55" stop-color="#1b434a"/><stop offset="1" stop-color="#11303a"/>
+      </linearGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#d9b26a" stroke-opacity=".14" stroke-width="1"/>
       </pattern>
     </defs>
     <g class="sea-labels">
-      <text x="${proj([27.2, 32.6])[0]}" y="${proj([27.2, 32.0])[1] - 6}" class="sea">地中海 · Mediterranean</text>
-      <text transform="translate(${proj([35.9, 25.6]).join(' ')}) rotate(62)" class="sea">紅海 · Red Sea</text>
+      <text x="${proj([27.2, 32.6])[0]}" y="${proj([27.2, 32.0])[1] - 6}" class="sea">MEDITERRANEAN · 地中海</text>
+      <text transform="translate(${proj([35.9, 25.6]).join(' ')}) rotate(62)" class="sea">RED SEA · 紅海</text>
     </g>
     <path class="land" d="${path(BORDER, true)}"/>
     <path class="land-hatch" d="${path(BORDER, true)}" fill="url(#hatch)"/>
     <path class="coast draw" d="${path(BORDER, true)}"/>
     <path class="lake draw-fill" d="${smooth(NASSER)} Z"/>
+    <path class="nile-glow" d="${smooth(NILE)}" filter="url(#glow)"/>
     <path class="nile draw" d="${smooth(NILE)}"/>
+    <path class="nile-flow" d="${smooth(NILE)}"/>
     <path class="nile thin draw" d="${smooth(ROSETTA)}"/>
     <path class="nile thin draw" d="${smooth(DAMIETTA)}"/>
     <g class="pins">${pins}</g>
