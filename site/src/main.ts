@@ -81,15 +81,19 @@ $('[data-tours]').innerHTML = TOURS.map((x, i) => `
   </a>`).join('')
 
 /* ================= 3D map: steps, card, rail ================= */
+// Photoreal miniature renders (transparent WebP in public/img/m/). A place listed here shows its render;
+// any other place falls back to the procedural 3D model.
+const MINIS: Record<string, string> = {}
+
 const STEPS: Step[] = [
   { id: null, d: 96, phi: 36, theta: 0 },
-  { id: 'cairo', d: 15, phi: 60, theta: -16 },
-  { id: 'white', d: 15, phi: 58, theta: 14 },
-  { id: 'luxor', d: 19, phi: 64, theta: -10 },
-  { id: 'aswan', d: 15, phi: 60, theta: 16 },
-  { id: 'abusimbel', d: 15, phi: 62, theta: -8 },
-  { id: 'hurghada', d: 15, phi: 58, theta: 18 },
-  { id: 'sinai', d: 16, phi: 60, theta: -12 },
+  { id: 'cairo', d: 19, phi: 60, theta: -16 },
+  { id: 'white', d: 19, phi: 58, theta: 14 },
+  { id: 'luxor', d: 23, phi: 64, theta: -10 },
+  { id: 'aswan', d: 19, phi: 60, theta: 16 },
+  { id: 'abusimbel', d: 19, phi: 62, theta: -8 },
+  { id: 'hurghada', d: 18, phi: 58, theta: 18 },
+  { id: 'sinai', d: 20, phi: 60, theta: -12 },
 ]
 let mapStep = -1
 function renderCard(i: number) {
@@ -280,7 +284,7 @@ function setupMap() {
   if (!glOK) return
   lazy('#places', async () => {
     const { createMap } = await import('./gl/map3d')
-    const m = createMap($('[data-map3d]'), $('[data-m3-labels]'), mobile ? STEPS.map((x) => ({ ...x, d: x.d * (x.id ? 1.75 : 1.62) })) : STEPS, mobile)
+    const m = createMap($('[data-map3d]'), $('[data-m3-labels]'), mobile ? STEPS.map((x) => ({ ...x, d: x.d * (x.id ? 1.8 : 1.62) })) : STEPS, mobile, MINIS)
     api = m; m.setProgress(mapST!.progress)
     runWhileVisible('#places', m)
     if (ScrollTrigger.isInViewport('#places')) m.start()

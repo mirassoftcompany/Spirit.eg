@@ -534,7 +534,7 @@ img { -webkit-user-drag: none; pointer-events: none; }
   /* mobile: frame the great pyramid; the word sits in the sky just above its tip */
   .hero-stage { transform: translate(-64%, -50%); }
   .h-word { left: calc(64% - 50vw); right: auto; width: 100vw; font-size: 25vw; padding-top: 3vw; bottom: 54%; }
-  .h-front { width: 21%; left: 51%; top: 66.5%; }
+  .h-front { display: none; }
   .m3-card { left: var(--edge); right: var(--edge); top: auto; bottom: 74px; translate: none; width: auto; grid-template-columns: 96px 1fr; align-items: center; border-radius: 22px; }
   .m3-fig { aspect-ratio: 3 / 4; margin: 10px 0 10px 10px; }
   .m3-body { padding: 12px 16px 14px 4px; gap: 4px; }

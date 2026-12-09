@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { BORDER, NILE, ROSETTA, DAMIETTA, NASSER, PLACES, proj, W, H, type P } from '../map'
-import { buildLandmark, META, type Landmark } from './landmarks'
+import { buildLandmark, buildMini, META, type Landmark } from './landmarks'
 
 const S = 10 // svg units per world unit
 const toW = (ll: P, y = 0) => { const [x, z] = proj(ll); return new THREE.Vector3((x - W / 2) / S, y, (z - H / 2) / S) }
@@ -57,7 +57,7 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
-export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean) {
+export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean, minis: Record<string, string> = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.5))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -90,10 +90,10 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
   }
   const mask = new THREE.CanvasTexture(paintMask())
   const landTop = new THREE.ShaderMaterial({
-    uniforms: { uMask: { value: mask }, uLight: { value: light }, uTime: { value: 0 } },
+    uniforms: { uMask: { value: mask }, uLight: { value: light }, uTime: { value: 0 }, uFocus: { value: new THREE.Vector2() }, uDim: { value: 0 } },
     vertexShader: /* glsl */ `varying vec2 vUv; varying vec3 vPos;
       void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.); vPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: /* glsl */ `uniform sampler2D uMask; uniform vec3 uLight; varying vec2 vUv; varying vec3 vPos;
+    fragmentShader: /* glsl */ `uniform sampler2D uMask; uniform vec3 uLight; uniform vec2 uFocus; uniform float uDim; varying vec2 vUv; varying vec3 vPos;
       ${GLSL_NOISE}
       float height(vec2 p, vec3 m){
         float dunes = fbm(p * .3) * .9 + abs(sin(p.x * 2.1 + p.y * .9 + fbm(p * 1.1) * 5.)) * .12;
@@ -113,6 +113,8 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
         col *= .26 + 1.0 * dif;
         col = mix(col, water * (.75 + .4 * dif), smoothstep(.2, .7, m.b));
         float rim = smoothstep(.0, .02, min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y)));
+        col *= 1. - uDim * .62 * smoothstep(3., 9., distance(vPos.xz, uFocus));
+        col = mix(col, vec3(dot(col, vec3(.33))), uDim * .35 * smoothstep(2.6, 7., distance(vPos.xz, uFocus)));
         gl_FragColor = vec4(col * (.92 + .08 * rim), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -198,10 +200,11 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
   })
 
   // ---- 3D miniatures, built the first time they are needed (and the neighbours in idle time)
-  const PH = 0.42 // plinth height: the model group sits on top of it
+  const PH = 0.08 // the model stands just above the relief
+  const MS = (id: string) => (minis[id] ? 1 : 1.35) // procedural miniatures are drawn a bit larger
   function ensure(p: Pin) {
     if (p.model || !META[p.id]) return
-    const m = buildLandmark(p.id, glow); if (!m) return
+    const m = minis[p.id] ? buildMini(minis[p.id], 3.4) : buildLandmark(p.id, glow); if (!m) return
     m.group.position.copy(p.pos).setY(p.pos.y + PH); m.group.visible = false; m.group.scale.setScalar(0.001)
     scene.add(m.group); p.model = m
   }
@@ -215,7 +218,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
 
   // ---- camera rig
   const target = new THREE.Vector3(), camPos = new THREE.Vector3()
-  const focus = (id: string | null) => (id ? pins.find((p) => p.id === id)!.pos.clone().setY(PH + 0.4 + (META[id]?.center ?? 0)) : new THREE.Vector3(0, 0, mobile ? -4.5 : 1.5))
+  const focus = (id: string | null) => (id ? pins.find((p) => p.id === id)!.pos.clone().setY(PH + 0.3 + (META[id]?.center ?? 0) * MS(id)) : new THREE.Vector3(0, 0, mobile ? -4.5 : 1.5))
   const keys = steps.map((s) => ({ ...s, t: focus(s.id) }))
   let progress = 0, smoothP = 0, active: string | null = null
   const ease = (x: number) => x * x * (3 - 2 * x)
@@ -268,13 +271,13 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
         const m = p.model, x = Math.min(1, p.lift), e = x < 1 ? 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) : 1
         m.group.visible = p.lift > 0.01
         if (m.group.visible) {
-          m.group.scale.setScalar(Math.max(0.001, e))
-          m.group.position.y = p.pos.y + PH + 0.12 + (1 - x) * -0.9
+          m.group.scale.setScalar(Math.max(0.001, e * MS(p.id)))
+          m.group.position.y = p.pos.y + PH + (1 - x) * -0.6
           m.group.rotation.y = p.face + Math.sin(t * 0.25) * 0.28
           m.update?.(t)
           if (p.lift > 0.5) { dir.target.position.copy(m.group.position); dir.position.copy(m.group.position).addScaledVector(key, 30) }
         }
-        top = Math.max(top, p.pos.y + PH + 0.12 + m.top * e + 0.1)
+        top = Math.max(top, p.pos.y + PH + m.top * e * MS(p.id) + 0.1)
         p.beam.visible = p.spr.visible = p.lift < 0.3
       }
       if (active && META[active] && p.id !== active) p.beam.visible = p.spr.visible = false
@@ -285,6 +288,10 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
       p.el.style.opacity = v.z < 1 ? String(Math.min(1, 0.35 + p.on)) : '0'
       p.el.classList.toggle('on', p.id === active)
     }
+    const act = pins.find((q) => q.id === active && q.model)
+    const dimTo = act ? Math.min(1, act.lift) : 0
+    landTop.uniforms.uDim.value += (dimTo - landTop.uniforms.uDim.value) * kf(0.08)
+    if (act) landTop.uniforms.uFocus.value.set(act.pos.x, act.pos.z)
     renderer.render(scene, camera)
   }
 

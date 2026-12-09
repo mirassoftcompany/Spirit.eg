@@ -8,7 +8,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export interface Landmark { group: THREE.Group; top: number; center: number; update?: (t: number) => void }
 
 export const PLINTH_R = 2.6
-const PLINTH_H = 0.42
 
 // ---------- tiny deterministic noise (JS side, for displacing geometry and painting textures)
 let seed = 7
@@ -102,16 +101,20 @@ function pyramidGeo(side: number, h: number) {
   g.rotateY(Math.PI / 4); g.translate(0, h / 2, 0); g.computeVertexNormals(); return g
 }
 
-function plinth(group: THREE.Group, top: THREE.Material) {
-  const side = std({ color: '#2b1e15', roughness: 0.75, metalness: 0.15 })
-  const gold = new THREE.MeshStandardMaterial({ color: '#d9b26a', metalness: 0.9, roughness: 0.28, emissive: '#5a3e12', emissiveIntensity: 0.4 })
-  const s = new THREE.Mesh(new THREE.CylinderGeometry(PLINTH_R, PLINTH_R * 1.035, PLINTH_H, 96, 1, true).translate(0, -PLINTH_H / 2, 0), side)
-  s.receiveShadow = true; group.add(s)
+let fade: THREE.Texture | null = null
+function fadeTex() {
+  if (fade) return fade
+  const c = document.createElement('canvas'); c.width = c.height = 256
+  const g = c.getContext('2d')!, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128)
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.62, '#fff'); gr.addColorStop(1, '#000')
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256)
+  return (fade = new THREE.CanvasTexture(c))
+}
+// the ground the model stands on: a soft patch with no hard edge, so the model sits on the map itself
+function plinth(group: THREE.Group, top: THREE.MeshStandardMaterial) {
+  top.alphaMap = fadeTex(); top.transparent = true; top.depthWrite = false
   const t = new THREE.Mesh(new THREE.CircleGeometry(PLINTH_R, 96).rotateX(-Math.PI / 2), top)
-  t.receiveShadow = true; group.add(t)
-  group.add(new THREE.Mesh(new THREE.TorusGeometry(PLINTH_R + 0.012, 0.03, 8, 160).rotateX(Math.PI / 2), gold))
-  const b = new THREE.Mesh(new THREE.TorusGeometry(PLINTH_R * 1.035 + 0.01, 0.022, 8, 160).rotateX(Math.PI / 2), gold); b.position.y = -PLINTH_H
-  group.add(b)
+  t.receiveShadow = true; t.renderOrder = 1; group.add(t)
 }
 
 // ======================================================================= Giza
@@ -124,8 +127,8 @@ function giza(): Landmark {
   add(g, pyramidGeo(2.4, 1.52), lime, 0.55, 0, -0.6)
   add(g, pyramidGeo(2.15, 1.42), lime, -1.0, 0.04, 0.25)
   add(g, pyramidGeo(2.15 * 0.19, 1.42 * 0.19), cap, -1.0, 0.04 + 1.42 * 0.81 + 0.002, 0.25).scale.setScalar(1.035)
-  add(g, pyramidGeo(1.05, 0.68), lime, -1.95, 0, 1.2)
-  for (const [x, z, s] of [[1.75, 0.55, 0.42], [1.75, 1.05, 0.38], [1.75, 1.5, 0.34]]) add(g, pyramidGeo(s, s * 0.62), lime, x, 0, z)
+  add(g, pyramidGeo(0.95, 0.61), lime, -1.55, 0, 1.15)
+  for (const [x, z, s] of [[1.6, 0.45, 0.4], [1.6, 0.92, 0.36], [1.6, 1.35, 0.32]]) add(g, pyramidGeo(s, s * 0.62), lime, x, 0, z)
   // the Sphinx, facing the viewer
   const sph = new THREE.Group(); sph.position.set(0.35, 0, 1.55); sph.scale.setScalar(1.3); g.add(sph)
   const sm = std({ color: '#c79a66', roughness: 1, bumpMap: grainBump(0.6), bumpScale: 2 })
@@ -139,17 +142,24 @@ function giza(): Landmark {
 // ======================================================================= White Desert
 function whiteDesert(): Landmark {
   const g = new THREE.Group()
-  plinth(g, std({ map: sand([214, 186, 140]), roughness: 1 }))
-  const chalk = std({ color: '#e2d2b4', roughness: 1, bumpMap: grainBump(0.9), bumpScale: 3 })
-  const forms: [number, number, number, number][] = [[0.1, -0.35, 1.2, 0.4], [-1.45, 0.55, 0.85, 1.7], [1.35, 0.65, 0.72, 3.1], [0.55, -1.55, 0.6, 5.3], [-0.7, 1.6, 0.5, 2.2]]
-  for (const [x, z, s, o] of forms) {
-    const f = new THREE.Group(); f.position.set(x, 0, z); f.scale.setScalar(s); f.rotation.y = o; g.add(f)
-    const stem = lumpy(new THREE.CylinderGeometry(0.17, 0.4, 0.85, 22, 10, true).translate(0, 0.42, 0), 0.11, 2.6, o)
-    stem.translate(0, 0, 0); { const q = stem.attributes.position; for (let i = 0; i < q.count; i++) q.setX(i, q.getX(i) + q.getY(i) * q.getY(i) * 0.35) } stem.computeVertexNormals()
-    add(f, stem, chalk)
-    add(f, lumpy(new THREE.SphereGeometry(0.66, 36, 20).scale(1.15, 0.5, 0.8), 0.13, 1.3, o + 9), chalk, 0.22, 0.95, 0).rotation.z = -0.18
-    add(f, lumpy(new THREE.SphereGeometry(0.42, 24, 14).scale(1, 0.55, 0.9), 0.08, 1.8, o + 2), chalk, 0.5, 1.12, 0.1)
-    add(f, lumpy(new THREE.SphereGeometry(0.55, 24, 12).scale(1.2, 0.35, 1), 0.12, 2.2, o + 4), chalk, 0, 0.02, 0)
+  plinth(g, std({ map: sand([226, 168, 104]), roughness: 1 }))
+  const chalk = std({ color: '#f1ebe0', roughness: 1, bumpMap: grainBump(0.9), bumpScale: 3 })
+  // wind-carved chalk towers: tall, leaning, flat-topped, undercut at the base
+  const forms: [number, number, number, number, number][] = [[0.0, -0.4, 1.0, 0.4, 1.5], [-1.3, 0.5, 0.75, 1.7, 1.1], [1.2, 0.6, 0.6, 3.1, 1.3], [0.5, -1.5, 0.55, 5.3, 0.8], [-0.6, 1.45, 0.42, 2.2, 1.0]]
+  for (const [x, z, s, o, hgt] of forms) {
+    const geo = new THREE.SphereGeometry(0.55, 40, 28)
+    const q = geo.attributes.position
+    for (let i = 0; i < q.count; i++) {
+      let px = q.getX(i), py = q.getY(i), pz = q.getZ(i)
+      const v = (py / 0.55 + 1) / 2 // 0 bottom .. 1 top
+      const w = 0.62 + 0.38 * Math.sin(Math.min(1, v * 1.25) * Math.PI * 0.62) // undercut waist
+      const top = py > 0.3 ? 0.3 + (py - 0.3) * 0.35 : py // flattened crown
+      px *= w * 1.25; pz *= w * 0.85
+      px += v * v * 0.22 // lean with the wind
+      q.setXYZ(i, px, (top + 0.55) * hgt, pz)
+    }
+    lumpy(geo, 0.07, 2.6, o)
+    const m = add(g, geo, chalk, x, -0.02, z); m.scale.setScalar(s); m.rotation.y = o
   }
   seed = 11
   for (let i = 0; i < 9; i++) {
@@ -359,24 +369,20 @@ function hurghada(): Landmark {
   }
   const fan = std({ color: '#7d3fa3', roughness: 0.8, side: THREE.DoubleSide })
   add(g, lumpy(new THREE.CircleGeometry(0.4, 20, 0, Math.PI).translate(0, 0, 0), 0.04, 5), fan, -0.2, 0, -1.9).rotation.y = 0.3
-  // the water column: glass, a rippling surface and a school of fish
-  const glass = new THREE.MeshStandardMaterial({ color: '#2aaab4', transparent: true, opacity: 0.24, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false })
-  const col = new THREE.Mesh(new THREE.CylinderGeometry(PLINTH_R - 0.04, PLINTH_R - 0.04, 2.1, 96, 1, true).translate(0, 1.05, 0), glass); col.renderOrder = 6; g.add(col)
+  // a shallow lagoon over the reef
   const surfBump = grainBump(0.4).clone()
-  const surf = new THREE.Mesh(new THREE.CircleGeometry(PLINTH_R - 0.04, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#3cc6cc', transparent: true, opacity: 0.55, roughness: 0.08, metalness: 0.3, bumpMap: surfBump, bumpScale: 1, side: THREE.DoubleSide, depthWrite: false }))
-  surf.position.y = 2.1; surf.renderOrder = 7; g.add(surf)
-  const gold = new THREE.MeshBasicMaterial({ color: '#d9b26a', toneMapped: false })
-  g.add(new THREE.Mesh(new THREE.TorusGeometry(PLINTH_R - 0.03, 0.018, 6, 160).rotateX(Math.PI / 2).translate(0, 2.1, 0), gold))
+  const surf = new THREE.Mesh(new THREE.CircleGeometry(PLINTH_R * 0.92, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#36bfc4', transparent: true, opacity: 0.42, roughness: 0.06, metalness: 0.3, bumpMap: surfBump, bumpScale: 1, alphaMap: fadeTex(), depthWrite: false }))
+  surf.position.y = 0.62; surf.renderOrder = 7; g.add(surf)
   const fishCols = ['#f28a2e', '#f4d03f', '#3aa0d8', '#f28a2e', '#ffffff']
   const fish: { m: THREE.Mesh; r: number; y: number; s: number; o: number }[] = []
   for (let i = 0; i < 18; i++) {
     const body = new THREE.SphereGeometry(0.06, 10, 8).scale(1, 0.75, 2.1)
     const tail = new THREE.ConeGeometry(0.05, 0.08, 4).rotateX(-Math.PI / 2).scale(0.3, 1, 1).translate(0, 0, -0.15)
     const m = add(g, mergeGeometries([body, tail]), std({ color: fishCols[i % fishCols.length], roughness: 0.4, metalness: 0.2 }))
-    fish.push({ m, r: 0.6 + rnd() * 1.5, y: 0.6 + rnd() * 1.2, s: (0.25 + rnd() * 0.3) * (i % 3 ? 1 : -1), o: rnd() * 6.28 })
+    fish.push({ m, r: 0.5 + rnd() * 1.4, y: 0.18 + rnd() * 0.35, s: (0.25 + rnd() * 0.3) * (i % 3 ? 1 : -1), o: rnd() * 6.28 })
   }
   return {
-    group: g, top: 2.2, center: 1.0,
+    group: g, top: 1.0, center: 0.4,
     update(t) {
       for (const f of fish) {
         const a = f.o + t * f.s
@@ -452,7 +458,22 @@ function sinai(glow: THREE.Texture): Landmark {
 // where the camera should aim (height above the plinth) and how tall the label sits, known before building
 export const META: Record<string, { top: number; center: number }> = {
   cairo: { top: 1.6, center: 0.7 }, white: { top: 1.75, center: 0.7 }, luxor: { top: 4.9, center: 1.9 }, aswan: { top: 1.9, center: 0.8 },
-  abusimbel: { top: 2.55, center: 1.1 }, hurghada: { top: 2.2, center: 1.0 }, sinai: { top: 3.2, center: 1.3 },
+  abusimbel: { top: 2.55, center: 1.1 }, hurghada: { top: 1.0, center: 0.4 }, sinai: { top: 3.2, center: 1.3 },
+}
+
+// A photoreal miniature render (transparent PNG/WebP) standing on the map, with a soft contact shadow.
+export function buildMini(src: string, height: number): Landmark {
+  const g = new THREE.Group()
+  const tex = new THREE.TextureLoader().load(src, (t) => { const im = t.image as HTMLImageElement; spr.scale.set(height * im.width / im.height, height, 1) })
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false }))
+  spr.center.set(0.5, 0.06); spr.scale.set(height, height, 1); spr.renderOrder = 8; g.add(spr)
+  const c = document.createElement('canvas'); c.width = c.height = 128
+  const x = c.getContext('2d')!, gr = x.createRadialGradient(64, 64, 0, 64, 64, 64)
+  gr.addColorStop(0, 'rgba(20,10,5,.55)'); gr.addColorStop(1, 'rgba(20,10,5,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128)
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(height * 1.3, height * 0.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }))
+  sh.position.y = 0.02; g.add(sh)
+  return { group: g, top: height * 0.94, center: height * 0.42 }
 }
 
 export function buildLandmark(id: string, glow: THREE.Texture): Landmark | null {
