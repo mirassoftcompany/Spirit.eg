@@ -6,7 +6,16 @@ import JavaScriptObfuscator from 'javascript-obfuscator'
 const obfuscate = (): Plugin => ({
   name: 'obfuscate',
   apply: 'build',
-  renderChunk(code) {
+  // Runs on the final bundle, after chunk file names are filled in, so dynamic imports keep working.
+  generateBundle(_, bundle) {
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type !== 'chunk' || chunk.moduleIds.some((id) => id.includes('node_modules/three'))) continue
+      chunk.code = obfuscateCode(chunk.code)
+    }
+  },
+})
+
+function obfuscateCode(code: string) {
     const out = JavaScriptObfuscator.obfuscate(code, {
       compact: true,
       identifierNamesGenerator: 'hexadecimal',
@@ -20,10 +29,10 @@ const obfuscate = (): Plugin => ({
       controlFlowFlattening: false,
       deadCodeInjection: false,
       sourceMap: false,
+      reservedStrings: ['^\\./', '\\.js$'],
     })
-    return { code: out.getObfuscatedCode(), map: null }
-  },
-})
+    return out.getObfuscatedCode()
+}
 
 export default defineConfig({
   base: './',

@@ -48,13 +48,14 @@
   </div>
 
   <main id="main">
-    <!-- HERO: EGYPT rises from behind the pyramid -->
+    <!-- HERO: EGYPT rises from behind the pyramids -->
     <section class="hero" id="top">
       <div class="hero-stage" data-stage>
-        <img class="h-bg" src="img/p/hero.webp" alt="ギザのピラミッドとラクダのキャラバン" fetchpriority="high" decoding="async">
+        <img class="h-bg" src="img/p/hero.webp" alt="夕焼けに染まるギザの三大ピラミッド" fetchpriority="high" decoding="async">
         <div class="h-word" aria-hidden="true"><span>E</span><span>G</span><span>Y</span><span>P</span><span>T</span></div>
         <img class="h-fg" src="img/p/hero-fg.webp" alt="" decoding="async">
       </div>
+      <canvas class="hero-dust" data-dust aria-hidden="true"></canvas>
       <div class="hero-shade"></div>
       <p class="hero-tate" aria-hidden="true">悠久のエジプト</p>
       <div class="wrap hero-ui">
@@ -84,53 +85,79 @@
       <div class="marquee" aria-hidden="true"><div class="marquee-track" data-marquee></div></div>
     </section>
 
-    <!-- MAP -->
-    <section class="places" id="places">
-      <div class="glyphs" aria-hidden="true" data-glyphs></div>
-      <div class="wrap">
-        <div class="sec-head center">
+    <!-- MAP: 3D relief, the camera flies place to place -->
+    <section class="m3" id="places">
+      <div class="m3-pin">
+        <canvas class="gl" data-map3d aria-label="3D map of Egypt"></canvas>
+        <div class="m3-labels" data-m3-labels aria-hidden="true"></div>
+        <div class="m3-shade"></div>
+        <div class="wrap m3-head">
           <p class="label" data-i18n="map.label"></p>
           <h2 class="h2" data-i18n="map.title"></h2>
           <p class="sec-lead" data-i18n="map.lead"></p>
         </div>
-        <div class="map-grid">
-          <div class="city-col" data-cities="l"></div>
-          <div class="map-wrap" data-map></div>
-          <div class="city-col" data-cities="r"></div>
+        <aside class="m3-card glass" data-m3-card aria-live="polite"></aside>
+        <div class="wrap m3-foot">
+          <ol class="m3-rail" data-m3-rail></ol>
+          <p class="m3-hint"><i></i><span data-i18n="map.hint"></span></p>
         </div>
       </div>
     </section>
 
-    <!-- GIZA: a window opens to the plateau -->
-    <section class="giza" id="giza">
-      <div class="giza-pin">
-        <div class="giza-media" data-giza-media>
-          <img class="g1" src="img/p/giza.webp" alt="ギザの大ピラミッドとスフィンクス" loading="lazy" decoding="async">
-          <img class="g2" src="img/p/sphinx.webp" alt="スフィンクスの横顔" loading="lazy" decoding="async">
-        </div>
-        <div class="giza-shade"></div>
-        <div class="giza-word" aria-hidden="true"><span class="kanji">ギザ</span><span class="latin">GIZA</span></div>
-        <div class="wrap giza-copy">
-          <div class="giza-text">
+    <!-- GIZA: 3D plateau, afternoon to night -->
+    <section class="gz" id="giza">
+      <div class="gz-pin">
+        <canvas class="gl" data-giza3d aria-label="3D Giza plateau"></canvas>
+        <div class="gz-shade"></div>
+        <div class="wrap gz-ui">
+          <div class="gz-ch" data-ch="-1 .22">
             <p class="label" data-i18n="giza.label"></p>
             <h2 class="h2" data-i18n="giza.title"></h2>
             <p data-i18n="giza.body"></p>
           </div>
-          <dl class="giza-facts">
-            <div class="glass"><dt data-i18n="giza.f1n"></dt><dd data-i18n="giza.f1"></dd></div>
-            <div class="glass"><dt data-i18n="giza.f2n"></dt><dd data-i18n="giza.f2"></dd></div>
-            <div class="glass"><dt data-i18n="giza.f3n"></dt><dd data-i18n="giza.f3"></dd></div>
-          </dl>
+          <div class="gz-ch" data-ch=".27 .47">
+            <p class="gz-num">146<small>m</small></p>
+            <h3 data-i18n="giza.c2t"></h3>
+            <p data-i18n="giza.c2b"></p>
+          </div>
+          <div class="gz-ch gz-ch-sphinx" data-ch=".52 .72">
+            <figure class="gz-fig"><img src="img/p/sphinx.webp" alt="" loading="lazy" decoding="async"><figcaption data-i18n="giza.sphinx"></figcaption></figure>
+            <div>
+              <p class="gz-num">230<small data-i18n="giza.c3u"></small></p>
+              <h3 data-i18n="giza.c3t"></h3>
+              <p data-i18n="giza.c3b"></p>
+            </div>
+          </div>
+          <div class="gz-ch" data-ch=".78 2">
+            <p class="label" data-i18n="giza.c4k"></p>
+            <h2 class="h2" data-i18n="giza.c4t"></h2>
+            <p data-i18n="giza.c4b"></p>
+          </div>
         </div>
+        <div class="gz-clock"><small data-i18n="giza.clock"></small><b data-gz-clock>15:30</b><span>GIZA · 29.98°N</span></div>
+        <div class="gz-prog"><i data-gz-prog></i></div>
       </div>
     </section>
 
-    <!-- NILE: horizontal journey -->
-    <section class="nile" id="nile">
+    <!-- NILE: living water -->
+    <section class="nl" id="nile">
+      <div class="nl-pin">
+        <canvas class="gl" data-water aria-label="The Nile at dusk"></canvas>
+        <div class="nl-shade"></div>
+        <div class="wrap nl-copy">
+          <p class="label" data-i18n="nile.label"></p>
+          <h2 class="nl-title" data-i18n="nile.hero"></h2>
+          <p data-i18n="nile.heroB"></p>
+        </div>
+        <p class="nl-hint"><i></i><span data-i18n="nile.hint"></span></p>
+      </div>
+    </section>
+
+    <!-- NILE ROUTE: horizontal journey -->
+    <section class="nile" id="nile-route">
       <div class="nile-pin">
         <div class="nile-head wrap">
           <div>
-            <p class="label" data-i18n="nile.label"></p>
             <h2 class="h2" data-i18n="nile.title"></h2>
           </div>
           <p class="sec-lead" data-i18n="nile.lead"></p>
@@ -206,7 +233,7 @@
 
     <!-- CONTACT -->
     <section class="contact" id="contact">
-      <img class="contact-bg" src="img/p/sunsail.webp" alt="" loading="lazy" decoding="async">
+      <img class="contact-bg" src="img/p/nilesun.webp" alt="" loading="lazy" decoding="async">
       <div class="contact-shade"></div>
       <div class="wrap contact-grid">
         <div class="contact-copy">

@@ -93,8 +93,9 @@ function veilWhenAway() {
   }, true)
 }
 
-export function protect() {
-  mountWatermark()
+// The watermark and the away-veil are kept but switched off for the client test build.
+export function protect(opts: { watermark?: boolean; veil?: boolean } = {}) {
+  if (opts.watermark) mountWatermark()
   blockCopying()
-  veilWhenAway()
+  if (opts.veil) veilWhenAway()
 }

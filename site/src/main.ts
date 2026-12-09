@@ -4,53 +4,34 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { applyLang, dict, type Lang } from './i18n'
-import { mapSVG, PLACES } from './map'
+import { PLACES } from './map'
 import { protect } from './protect'
+import type { Step } from './gl/map3d'
 
 protect()
 gsap.registerPlugin(ScrollTrigger)
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const fine = matchMedia('(pointer: fine)').matches
+const mobile = matchMedia('(max-width: 820px)').matches || !fine
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[]
 const img = (n: string) => `img/p/${n}.webp`
 let lang: Lang = 'ja'
 try { if (localStorage.getItem('lang') === 'en') lang = 'en' } catch { /* noop */ }
 const t = (k: string) => dict[lang][k] ?? k
+const glOK = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()
+if (!glOK) document.documentElement.classList.add('no-gl')
 
 /* ================= build ================= */
-$('[data-map]').innerHTML = mapSVG()
-
-const CITY_L = ['cairo', 'luxor', 'white']
-const CITY_R = ['aswan', 'abusimbel', 'hurghada']
-const cityCard = (id: string) => {
-  const p = PLACES.find((x) => x.id === id)!
-  return `<button type="button" class="city" data-city="${id}">
-    <span class="city-arch"><img src="${img(p.img!)}" alt="" loading="lazy" decoding="async"></span>
-    <span class="city-txt"><b class="cj">${p.ja}</b><span class="ce">${p.en}</span><span class="cd" data-cd="${id}"></span></span>
-  </button>`
-}
-$('[data-cities="l"]').innerHTML = CITY_L.map(cityCard).join('')
-$('[data-cities="r"]').innerHTML = CITY_R.map(cityCard).join('')
-
 const MARQ = ['ギザ', 'GIZA', 'ルクソール', 'LUXOR', 'アスワン', 'ASWAN', 'アブシンベル', 'ABU SIMBEL', '白砂漠', 'WHITE DESERT', '紅海', 'RED SEA', 'カイロ', 'CAIRO']
 const marq = MARQ.map((w, i) => `<span class="${i % 2 ? 'mq-l' : 'mq-j'}">${w}</span><i>✦</i>`).join('')
 $('[data-marquee]').innerHTML = marq + marq
 
-// Hieroglyph texture (Egyptian Hieroglyphs block, subset font loaded on demand)
-const GL = '𓀀𓀁𓀃𓁐𓁟𓂀𓂋𓂝𓃀𓃭𓃾𓄿𓅓𓅱𓆣𓆑𓇋𓇯𓈖𓉐𓊃𓊪𓋴𓌳𓍿𓎛𓏏𓏤𓐍𓋹𓆓𓂻'
-const font = document.createElement('link')
-font.rel = 'stylesheet'
-font.href = `https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap&text=${encodeURIComponent(GL)}`
-document.head.appendChild(font)
-const glyphs = [...GL]
-$('[data-glyphs]').textContent = Array.from({ length: 900 }, (_, i) => glyphs[(i * 7 + (i >> 3)) % glyphs.length]).join('')
-
 const NILE = [
   { k: 'c', im: 'tower', ph: 'cairo' },
-  { k: 'l', im: 'karnak', ph: 'tomb' },
-  { k: 'a', im: 'felucca', ph: 'nilesails' },
+  { k: 'l', im: 'karnak', ph: 'balloon2' },
+  { k: 'a', im: 'aswan', ph: 'redsail' },
   { k: 's', im: 'abusimbel', ph: 'relief' },
 ]
 $('[data-nile-track]').innerHTML = NILE.map((n, i) => `
@@ -65,12 +46,12 @@ $('[data-nile-track]').innerHTML = NILE.map((n, i) => `
     </div>
   </article>`).join('')
 
-const DEST = ['white', 'reef', 'tomb', 'mosque', 'sunsail']
+const DEST = ['white', 'balloons', 'tomb', 'gem', 'redsail']
 $('[data-dest-bgs]').innerHTML = DEST.map((d, i) => `<img src="${img(d)}" alt="" loading="lazy" decoding="async" data-bg="${i}">`).join('')
 
 const TOURS = [
-  { k: 'classic', im: 'abusimbel2' }, { k: 'three', im: 'camelblue' }, { k: 'day', im: 'sphinx' },
-  { k: 'nile', im: 'nilesails' }, { k: 'private', im: 'relief' }, { k: 'free', im: 'aerial' },
+  { k: 'classic', im: 'orangepyr' }, { k: 'three', im: 'caravan' }, { k: 'day', im: 'gem2' },
+  { k: 'nile', im: 'cruise' }, { k: 'private', im: 'hatshepsut' }, { k: 'free', im: 'milkyway' },
 ]
 $('[data-tours]').innerHTML = TOURS.map((x, i) => `
   <a class="tour" href="#contact">
@@ -83,6 +64,50 @@ $('[data-tours]').innerHTML = TOURS.map((x, i) => `
       <p class="tour-foot"><span data-i18n="tour.price"></span><span class="go"><span data-i18n="tour.more"></span><i class="arrow"></i></span></p>
     </div>
   </a>`).join('')
+
+/* ================= 3D map: steps, card, rail ================= */
+const STEPS: Step[] = [
+  { id: null, d: 96, phi: 36, theta: 0 },
+  { id: 'cairo', d: 24, phi: 52, theta: -14 },
+  { id: 'white', d: 27, phi: 50, theta: 12 },
+  { id: 'luxor', d: 24, phi: 54, theta: -8 },
+  { id: 'aswan', d: 22, phi: 52, theta: 14 },
+  { id: 'abusimbel', d: 24, phi: 50, theta: -10 },
+  { id: 'hurghada', d: 26, phi: 52, theta: 18 },
+  { id: 'sinai', d: 26, phi: 50, theta: -6 },
+]
+let mapStep = -1
+function renderCard(i: number) {
+  const s = STEPS[i], card = $('[data-m3-card]')
+  const n = `<span class="m3-n">${String(i + 1).padStart(2, '0')}<i>/ ${String(STEPS.length).padStart(2, '0')}</i></span>`
+  if (!s.id) {
+    card.innerHTML = `<figure class="m3-fig"><img src="${img('hero')}" alt=""></figure>
+      <div class="m3-body">${n}<p class="m3-k">${t('map.ovk')}</p><h3>${t('map.ovt')}</h3><p>${t('map.ovb')}</p></div>`
+  } else {
+    const p = PLACES.find((x) => x.id === s.id)!
+    card.innerHTML = `<figure class="m3-fig"><img src="${img(p.img!)}" alt=""></figure>
+      <div class="m3-body">${n}<p class="m3-k">${lang === 'ja' ? p.en : p.ja}</p><h3>${lang === 'ja' ? p.ja : p.en}</h3><p>${lang === 'ja' ? p.dja : p.den}</p>
+      <a class="btn btn-glass btn-sm" href="#contact"><span>${t('map.more')}</span><i class="arrow"></i></a></div>`
+  }
+  $$('li', $('[data-m3-rail]')).forEach((li, k) => li.classList.toggle('on', k === i))
+  if (!reduce) {
+    gsap.fromTo(card.querySelector('.m3-fig img'), { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.1, ease: 'expo.out' })
+    gsap.fromTo(card.querySelectorAll('.m3-body > *'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.05, ease: 'expo.out' })
+  }
+}
+function renderRail() {
+  $('[data-m3-rail]').innerHTML = STEPS.map((s, i) => {
+    const name = s.id ? (lang === 'ja' ? PLACES.find((p) => p.id === s.id)!.ja : PLACES.find((p) => p.id === s.id)!.en) : t('map.ovk')
+    return `<li class="${i === mapStep ? 'on' : ''}"><button type="button" data-step="${i}"><i></i><span>${name}</span></button></li>`
+  }).join('')
+  $$<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => scrollToStep(+b.dataset.step!)))
+}
+let mapST: ScrollTrigger | null = null
+function scrollToStep(i: number) {
+  if (!mapST) return
+  const y = mapST.start + (mapST.end - mapST.start) * (i / (STEPS.length - 1))
+  if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else scrollTo(0, y)
+}
 
 /* ================= destination slider ================= */
 let active = 0
@@ -142,12 +167,10 @@ $('[data-prev]').addEventListener('click', () => goDest((active - 1 + DEST.lengt
 
 /* ================= language ================= */
 function renderLangBits(animate = false) {
-  $$('[data-cd]').forEach((el) => {
-    const p = PLACES.find((x) => x.id === el.dataset.cd)!
-    el.textContent = lang === 'ja' ? p.dja : p.den
-  })
   $('[data-tour-select]').innerHTML = [`<option>${t('form.opt0')}</option>`, ...TOURS.map((x) => `<option>${t('tour.' + x.k)}</option>`)].join('')
   renderDestCopy(active, animate)
+  renderRail()
+  renderCard(Math.max(0, mapStep))
 }
 $$<HTMLButtonElement>('[data-lang]').forEach((b) => b.addEventListener('click', () => {
   lang = b.dataset.lang as Lang
@@ -156,28 +179,8 @@ $$<HTMLButtonElement>('[data-lang]').forEach((b) => b.addEventListener('click', 
   ScrollTrigger.refresh()
 }))
 
-/* ================= map ================= */
-function focusPlace(id: string) {
-  $$('.pin').forEach((g) => g.classList.toggle('on', g.dataset.place === id))
-  $$('.city').forEach((c) => c.classList.toggle('on', c.dataset.city === id))
-}
-$$('.pin').forEach((g) => {
-  const go = () => focusPlace(g.dataset.place!)
-  g.addEventListener('mouseenter', go); g.addEventListener('focus', go); g.addEventListener('click', go)
-})
-$$('.city').forEach((c) => {
-  const go = () => focusPlace(c.dataset.city!)
-  c.addEventListener('mouseenter', go); c.addEventListener('focus', go); c.addEventListener('click', go)
-})
-focusPlace('cairo')
-
-/* ================= form ================= */
-$<HTMLFormElement>('[data-form]').addEventListener('submit', (e) => {
-  e.preventDefault()
-  $('[data-form-ok]').hidden = false
-})
-
-/* ================= nav ================= */
+/* ================= form + nav ================= */
+$<HTMLFormElement>('[data-form]').addEventListener('submit', (e) => { e.preventDefault(); $('[data-form-ok]').hidden = false })
 const nav = $('[data-nav]')
 const menuBtn = $<HTMLButtonElement>('.menu-btn')
 const menu = $('#mobile-menu')
@@ -189,14 +192,13 @@ menuBtn.addEventListener('click', () => {
 })
 $$('a', menu).forEach((a) => a.addEventListener('click', () => menuBtn.click()))
 
-/* ================= first paint ================= */
 applyLang(lang)
 renderLangBits()
 
 /* ================= smooth scroll ================= */
 let lenis: Lenis | null = null
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.1 })
+  lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((tm) => lenis!.raf(tm * 1000))
   gsap.ticker.lagSmoothing(0)
@@ -206,97 +208,175 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     const el = document.querySelector(a.getAttribute('href')!)
     if (!el) return
     e.preventDefault()
-    if (lenis) lenis.scrollTo(el as HTMLElement, { duration: 1.4 })
+    if (lenis) lenis.scrollTo(el as HTMLElement, { duration: 1.6 })
     else el.scrollIntoView()
   }),
 )
 ScrollTrigger.create({ start: 60, end: 'max', onToggle: (s) => nav.classList.toggle('scrolled', s.isActive) })
 
+/* ================= hero dust (2D canvas, cheap) ================= */
+function dust() {
+  const c = $<HTMLCanvasElement>('[data-dust]'), g = c.getContext('2d')!
+  let w = 0, h = 0, on = true
+  const N = mobile ? 34 : 70
+  const ps = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.6, s: 0.15 + Math.random() * 0.5, o: Math.random() * 6.28 }))
+  const size = () => { const d = Math.min(devicePixelRatio, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0) }
+  size(); addEventListener('resize', size)
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', onToggle: (s) => { on = s.isActive; if (on) tick() } })
+  function tick() {
+    if (!on) return
+    g.clearRect(0, 0, w, h)
+    const tm = performance.now() / 1000
+    for (const p of ps) {
+      p.y -= p.s * 0.0006; p.x += Math.sin(tm * 0.6 + p.o) * 0.00025
+      if (p.y < -0.02) { p.y = 1.02; p.x = Math.random() }
+      const a = 0.35 + 0.35 * Math.sin(tm * 2 + p.o)
+      g.beginPath(); g.fillStyle = `rgba(255,214,160,${a})`; g.shadowColor = 'rgba(255,190,120,.9)'; g.shadowBlur = 8
+      g.arc(p.x * w, p.y * h, p.r, 0, 6.283); g.fill()
+    }
+    requestAnimationFrame(tick)
+  }
+  tick()
+}
+
+/* ================= WebGL scenes (lazy) ================= */
+function lazy(trigger: string, init: () => Promise<void>) {
+  let done = false
+  ScrollTrigger.create({ trigger, start: 'top bottom+=120%', once: true, onEnter: () => { if (!done) { done = true; init() } } })
+}
+const runWhileVisible = (trigger: string, api: { start(): void; stop(): void }) =>
+  ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? api.start() : api.stop()) })
+
+function setupMap() {
+  const N = STEPS.length
+  const onStep = (p: number) => {
+    const i = Math.round(p * (N - 1))
+    if (i !== mapStep) { mapStep = i; renderCard(i) }
+    gsap.set('.m3-head', { opacity: 1 - Math.min(1, p * (N - 1) * 1.6), y: -p * 400 })
+  }
+  let api: { setProgress(p: number): void } | null = null
+  mapST = ScrollTrigger.create({
+    trigger: '#places', start: 'top top', end: () => '+=' + innerHeight * (N - 1) * 0.85,
+    pin: '.m3-pin', scrub: true, anticipatePin: 1,
+    onUpdate: (s) => { api?.setProgress(s.progress); onStep(s.progress) },
+  })
+  onStep(0)
+  if (!glOK) return
+  lazy('#places', async () => {
+    const { createMap } = await import('./gl/map3d')
+    const m = createMap($('[data-map3d]'), $('[data-m3-labels]'), mobile ? STEPS.map((x) => ({ ...x, d: x.d * (x.id ? 1.7 : 1.45) })) : STEPS, mobile)
+    api = m; m.setProgress(mapST!.progress)
+    runWhileVisible('#places', m)
+    if (ScrollTrigger.isInViewport('#places')) m.start()
+  })
+}
+
+function setupGiza() {
+  const chs = $$('.gz-ch').map((el) => { const [a, b] = el.dataset.ch!.split(' ').map(Number); return { el, a, b } })
+  const clock = $('[data-gz-clock]'), bar = $('[data-gz-prog]')
+  const show = (p: number) => {
+    for (const c of chs) {
+      const k = Math.min(1, Math.max(0, (p - c.a) / 0.05)) * Math.min(1, Math.max(0, (c.b - p) / 0.05))
+      c.el.style.opacity = String(k); c.el.style.transform = `translate3d(0, ${(1 - k) * 40}px, 0)`
+      c.el.style.visibility = k > 0.01 ? 'visible' : 'hidden'
+    }
+    const min = Math.round(930 + p * 380)
+    clock.textContent = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
+    bar.style.transform = `scaleY(${p})`
+  }
+  let api: { setProgress(p: number): void } | null = null
+  const st = ScrollTrigger.create({
+    trigger: '#giza', start: 'top top', end: () => '+=' + innerHeight * 4,
+    pin: '.gz-pin', scrub: true, anticipatePin: 1,
+    onUpdate: (s) => { api?.setProgress(s.progress); show(s.progress) },
+  })
+  show(0)
+  if (!glOK) return
+  lazy('#giza', async () => {
+    const { createGiza } = await import('./gl/giza3d')
+    const g = createGiza($('[data-giza3d]'), mobile)
+    api = g; g.setProgress(st.progress)
+    runWhileVisible('#giza', g)
+    if (ScrollTrigger.isInViewport('#giza')) g.start()
+  })
+}
+
+function setupWater() {
+  let api: { setZoom(z: number): void } | null = null
+  ScrollTrigger.create({
+    trigger: '#nile', start: 'top top', end: () => '+=' + innerHeight * 1.2,
+    pin: '.nl-pin', scrub: true,
+    onUpdate: (s) => {
+      api?.setZoom(s.progress * 0.14)
+      gsap.set('.nl-copy', { y: -s.progress * 120, opacity: 1 - Math.max(0, s.progress - 0.6) * 2.5 })
+    },
+  })
+  if (!glOK) return
+  lazy('#nile', async () => {
+    const { createWater } = await import('./gl/water')
+    const w = createWater($('[data-water]'), img('cruise'), { horizon: 0.575, mask: [0.43, 0.39, 0.79, 0.65] })
+    api = w
+    runWhileVisible('#nile', w)
+    if (ScrollTrigger.isInViewport('#nile')) w.start()
+  })
+}
+
 /* ================= motion ================= */
 const loader = $('[data-loader]')
+setupMap()
+setupGiza()
+setupWater()
+
 if (reduce) {
   loader.remove()
   document.documentElement.classList.add('reduced')
 } else {
   const ease = 'expo.out'
-  // Loader → hero: EGYPT rises out of the desert behind the pyramid
+  dust()
   gsap.timeline({ defaults: { ease } })
     .from('.loader-line', { scaleX: 0, duration: 0.7, ease: 'power3.inOut' })
     .from('.loader-mark b', { y: 20, opacity: 0, duration: 0.6 }, '-=0.3')
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, '+=0.15')
     .set(loader, { display: 'none' })
-    .from('.h-bg, .h-fg', { scale: 1.22, duration: 2.2, ease: 'power3.out' }, '<')
-    .from('.h-word span', { yPercent: 115, duration: 1.7, stagger: 0.09, ease: 'expo.out' }, '<0.3')
+    .from('.h-bg, .h-fg', { scale: 1.22, duration: 2.4, ease: 'power3.out' }, '<')
+    .from('.h-word span', { yPercent: 115, duration: 1.8, stagger: 0.09, ease: 'expo.out' }, '<0.3')
     .from('.hero-copy > *', { y: 30, opacity: 0, duration: 1, stagger: 0.08 }, '<0.5')
     .from('.hero-stats > div', { y: 24, opacity: 0, duration: 0.9, stagger: 0.07 }, '<0.1')
     .from('.nav', { y: -30, opacity: 0, duration: 0.9 }, '<')
     .from('.hero-tate', { opacity: 0, x: 20, duration: 1 }, '<')
     .add(startTimer)
 
-  // Pointer depth on the hero (three planes)
   if (fine) {
-    const planes: [string, number][] = [['.h-bg', 8], ['.h-word', 20], ['.h-fg', 32]]
+    const planes: [string, number][] = [['.h-bg', 10], ['.h-word', 22], ['.h-fg', 34]]
     const qs = planes.map(([s, d]) => [gsap.quickTo(s, 'x', { duration: 1.2, ease: 'power3' }), gsap.quickTo(s, 'y', { duration: 1.2, ease: 'power3' }), d] as const)
     $('.hero').addEventListener('pointermove', (e) => {
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5
       qs.forEach(([qx, qy, d]) => { qx(-nx * d); qy(-ny * d * 0.6) })
     })
   }
-  // Scroll depth: the word sinks behind the desert
+  // Scroll: the camera pushes toward the pyramids while the word sinks behind them
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-    .to('.h-word', { yPercent: 40, ease: 'none' }, 0)
-    .to('.h-bg', { yPercent: 6, ease: 'none' }, 0)
+    .to('.h-word', { yPercent: 55, ease: 'none' }, 0)
+    .to('.h-bg', { yPercent: 6, scale: 1.04, ease: 'none' }, 0)
+    .to('.h-fg', { scale: 1.12, yPercent: -2, ease: 'none' }, 0)
     .to('.hero-ui', { yPercent: -30, opacity: 0, ease: 'none' }, 0)
 
-  // Intro: lines light up as you read (gradient keeps Japanese line-breaking intact)
   gsap.fromTo('.intro-text', { '--p': -20 }, {
     '--p': 120, ease: 'none',
     scrollTrigger: { trigger: '.intro-text', start: 'top 82%', end: 'bottom 40%', scrub: true },
   })
 
-  // Map draws itself
-  $$<SVGPathElement>('.egypt .draw').forEach((p) => { p.style.strokeDasharray = `${p.getTotalLength()}` })
-  gsap.timeline({ scrollTrigger: { trigger: '.places', start: 'top 60%', once: true }, defaults: { ease } })
-    .fromTo('.egypt .draw', { strokeDashoffset: (_i, el: SVGPathElement) => el.getTotalLength() }, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', stagger: 0.2 })
-    .from('.egypt .land, .egypt .land-hatch, .egypt .nile-glow, .egypt .lake', { opacity: 0, duration: 1.2 }, 0.6)
-    .from('.pin', { scale: 0, opacity: 0, transformOrigin: '0 0', duration: 0.8, stagger: 0.07, ease: 'back.out(2)' }, 1.2)
-    .from('.city', { y: 50, opacity: 0, duration: 1, stagger: 0.08 }, 0.4)
-
   const mm = gsap.matchMedia()
-  // Giza: an arched window opens onto the plateau
-  mm.add('(min-width: 821px)', () => {
-    gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '.giza', start: 'top top', end: '+=240%', scrub: 0.8, pin: '.giza-pin', anticipatePin: 1 },
-    })
-      .fromTo('[data-giza-media]', { clipPath: 'inset(16% 32% 12% 32% round 300px 300px 20px 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)', duration: 0.45 }, 0)
-      .fromTo('.g1', { scale: 1.4 }, { scale: 1, duration: 0.6 }, 0)
-      .fromTo('.giza-word', { scale: 0.8, opacity: 1 }, { scale: 1.7, opacity: 0, duration: 0.4 }, 0)
-      .fromTo('.giza-shade', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.35)
-      .from('.giza-text > *', { y: 60, opacity: 0, stagger: 0.04, duration: 0.15 }, 0.42)
-      .to('.g2', { opacity: 1, duration: 0.15 }, 0.68)
-      .fromTo('.g2', { scale: 1.15 }, { scale: 1, duration: 0.32 }, 0.68)
-      .from('.giza-facts > div', { y: 60, opacity: 0, stagger: 0.05, duration: 0.15 }, 0.72)
-  })
-  mm.add('(max-width: 820px)', () => {
-    gsap.set('.giza-word', { opacity: 0 })
-    gsap.set('.giza-shade', { opacity: 1 })
-    gsap.from('.giza-text > *, .giza-facts > div', { y: 40, opacity: 0, stagger: 0.08, duration: 1, ease, scrollTrigger: { trigger: '.giza', start: 'top 60%', once: true } })
-  })
-
-  // Nile: travel south, horizontally
   mm.add('(min-width: 821px)', () => {
     const track = $('[data-nile-track]')
     const dist = () => Math.max(0, track.scrollWidth - innerWidth)
-    const st = { trigger: '#nile', start: 'top top', end: () => '+=' + dist(), scrub: 0.8 }
-    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { ...st, pin: '.nile-pin', invalidateOnRefresh: true, anticipatePin: 1 } })
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#nile-route', start: 'top top', end: () => '+=' + dist(), scrub: 0.8, pin: '.nile-pin', invalidateOnRefresh: true, anticipatePin: 1 } })
       .to(track, { x: () => -dist() }, 0)
       .fromTo('[data-river]', { scaleX: 0 }, { scaleX: 1 }, 0)
       .fromTo('[data-boat]', { left: '0%' }, { left: '100%' }, 0)
   })
 
   gsap.from('.dest-ui, .dest-bar', { y: 50, opacity: 0, duration: 1.2, ease, scrollTrigger: { trigger: '.dest', start: 'top 70%', once: true } })
-
   $$('.sec-head').forEach((el) => gsap.from(el.children, { y: 40, opacity: 0, duration: 1.1, stagger: 0.08, ease, scrollTrigger: { trigger: el, start: 'top 85%', once: true } }))
   ScrollTrigger.batch('.tour, .why-card, .flow-steps li', {
     start: 'top 88%', once: true,
@@ -306,7 +386,6 @@ if (reduce) {
   gsap.fromTo('.contact-bg', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom bottom', scrub: true } })
   gsap.from('.contact-copy > *, .form', { y: 50, opacity: 0, duration: 1.1, stagger: 0.08, ease, scrollTrigger: { trigger: '.contact', start: 'top 60%', once: true } })
 
-  // Magnetic buttons
   if (fine) $$('.btn').forEach((b) => {
     const qx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3' }), qy = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3' })
     b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.18); qy((e.clientY - r.top - r.height / 2) * 0.25) })

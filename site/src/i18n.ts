@@ -18,8 +18,9 @@ const ja: Record<string, string> = {
   'intro.label': 'Spirit Egypt Tours',
   'intro.title': 'ピラミッドからナイル、アブシンベルまで。<br>許可証・ホテル・移動・入場券を、すべて日本語で手配します。',
 
-  'map.label': '名所', 'map.title': 'エジプトの九つの扉',
-  'map.lead': '地図の地名にふれると、その土地の表情が見えます。',
+  'map.label': '名所', 'map.title': '<span class="nw">エジプトを、</span><span class="nw">空から旅する。</span>',
+  'map.ovk': '全体図', 'map.ovt': 'ナイルに沿って、七千年の旅', 'map.ovb': 'カイロから南のアブシンベル、紅海、そして西の砂漠まで。日本語ガイドが全行程をご案内します。', 'map.more': 'この旅を相談する', 'map.hint': 'スクロールで次の名所へ',
+  'map.lead': 'スクロールすると、カメラが名所から名所へ飛んでいきます。',
 
   'giza.label': '第一章　ギザ',
   'giza.title': '<span class="nw">四千五百年、</span><span class="nw">砂の上の沈黙。</span>',
@@ -27,8 +28,12 @@ const ja: Record<string, string> = {
   'giza.f1n': '紀元前2560年頃', 'giza.f1': 'クフ王のピラミッド完成',
   'giza.f2n': '146m', 'giza.f2': '建造当時の高さ',
   'giza.f3n': '約230万個', 'giza.f3': '積み上げられた石材',
+  'giza.c2t': '建造当時の高さ', 'giza.c2b': 'クフ王の大ピラミッドは、およそ3800年ものあいだ、世界でいちばん高い建造物でした。',
+  'giza.c3u': '万個', 'giza.c3t': '積み上げられた石材', 'giza.c3b': 'その足もとで、スフィンクスが東の空を見つめています。夕日が西に沈むころ、台地は金色に染まります。', 'giza.sphinx': 'スフィンクス',
+  'giza.c4k': '日没後', 'giza.c4t': '<span class="nw">夜、ピラミッドは</span><span class="nw">光をまとう。</span>', 'giza.c4b': '音と光のショーと、満天の星。夜のギザも旅程に組み込めます。', 'giza.clock': '現地時間',
 
   'nile.label': '第二章　ナイルをさかのぼる',
+  'nile.hero': '<span class="nw">母なるナイルを、</span><span class="nw">ゆっくりと。</span>', 'nile.heroB': 'ルクソールからアスワンまで、3泊4日のクルーズ。デッキから眺める夕暮れは、旅でいちばん静かな時間です。', 'nile.hint': 'マウスを動かすと、水面が揺れます',
   'nile.title': 'カイロから<br>アブシンベルへ。',
   'nile.lead': 'クラシック周遊8日間の行程例。川に沿って南へ進みます。',
   'nile.c.d': '1〜3日目', 'nile.c.t': 'カイロ・ギザ', 'nile.c.b': 'ピラミッド、スフィンクス、イスラム地区、カイロタワーの夜景。',
@@ -39,9 +44,9 @@ const ja: Record<string, string> = {
 
   'dest.label': 'もっと遠くへ', 'dest.discover': '詳しく見る',
   'dest.1k': '西方砂漠', 'dest.1t': '白砂漠', 'dest.1b': '白い石灰岩の奇岩が並ぶ砂漠で、星空の下に一泊します。',
-  'dest.2k': '紅海', 'dest.2t': '紅海の珊瑚礁', 'dest.2b': '世界有数の透明度を誇る海で、シュノーケリングとダイビングを。',
+  'dest.2k': 'ルクソール', 'dest.2t': '夜明けの気球', 'dest.2b': 'ナイル西岸の上空から、神殿と王家の谷を見下ろす日の出。',
   'dest.3k': 'ルクソール西岸', 'dest.3t': '王家の谷', 'dest.3b': '色鮮やかな壁画が残る王墓を、特別許可で少人数見学。',
-  'dest.4k': 'カイロ', 'dest.4t': 'ムハンマド・アリ・モスク', 'dest.4b': 'シタデルの丘に立つモスク。夜のライトアップも見どころです。',
+  'dest.4k': 'ギザ', 'dest.4t': '大エジプト博物館', 'dest.4b': 'ラムセス2世の巨像が迎える、世界最大級の考古学博物館。ツタンカーメンの至宝も。',
   'dest.5k': 'ナイル川', 'dest.5t': '夕暮れのフェルーカ', 'dest.5b': '帆船で川をわたる、エジプトでいちばん静かな時間。',
 
   'tours.label': 'ツアー', 'tours.title': '旅のかたちを選ぶ',
@@ -94,8 +99,9 @@ const en: Record<string, string> = {
   'intro.label': 'Spirit Egypt Tours',
   'intro.title': 'From the pyramids to the Nile and Abu Simbel.<br>Permits, hotels, transfers and tickets, all arranged in Japanese.',
 
-  'map.label': 'Places', 'map.title': 'Nine doors into Egypt',
-  'map.lead': 'Touch a place on the map to see it.',
+  'map.label': 'Places', 'map.title': 'Fly across Egypt.',
+  'map.ovk': 'Overview', 'map.ovt': 'Seven thousand years along the Nile', 'map.ovb': 'From Cairo south to Abu Simbel, out to the Red Sea and the Western Desert, with a Japanese-speaking guide all the way.', 'map.more': 'Plan this trip', 'map.hint': 'Scroll to the next place',
+  'map.lead': 'Scroll, and the camera flies from one place to the next.',
 
   'giza.label': 'Chapter one · Giza',
   'giza.title': '4,500 years of silence on the sand.',
@@ -103,8 +109,12 @@ const en: Record<string, string> = {
   'giza.f1n': 'c. 2560 BC', 'giza.f1': 'Great Pyramid completed',
   'giza.f2n': '146 m', 'giza.f2': 'original height',
   'giza.f3n': '2.3 million', 'giza.f3': 'stone blocks',
+  'giza.c2t': 'Original height', 'giza.c2b': 'The Great Pyramid of Khufu was the tallest structure on Earth for about 3,800 years.',
+  'giza.c3u': 'M', 'giza.c3t': 'stone blocks', 'giza.c3b': 'At its feet the Sphinx watches the eastern sky. As the sun sets in the west, the plateau turns to gold.', 'giza.sphinx': 'The Sphinx',
+  'giza.c4k': 'After sunset', 'giza.c4t': 'At night, the pyramids wear light.', 'giza.c4b': 'A sound and light show under a sky full of stars. Night at Giza can be part of your trip.', 'giza.clock': 'Local time',
 
   'nile.label': 'Chapter two · Up the Nile',
+  'nile.hero': 'The mother river, slowly.', 'nile.heroB': 'A four-day cruise from Luxor to Aswan. Dusk from the deck is the quietest hour of the trip.', 'nile.hint': 'Move your pointer to stir the water',
   'nile.title': 'From Cairo<br>to Abu Simbel.',
   'nile.lead': 'A sample of the eight-day classic route, heading south along the river.',
   'nile.c.d': 'Days 1–3', 'nile.c.t': 'Cairo & Giza', 'nile.c.b': 'The pyramids, the Sphinx, Islamic Cairo and the tower at night.',
@@ -115,9 +125,9 @@ const en: Record<string, string> = {
 
   'dest.label': 'Further out', 'dest.discover': 'Discover',
   'dest.1k': 'Western Desert', 'dest.1t': 'White Desert', 'dest.1b': 'Chalk towers on pale sand, and a night under the stars.',
-  'dest.2k': 'Red Sea', 'dest.2t': 'Red Sea reefs', 'dest.2b': 'Some of the clearest water on earth, for snorkelling and diving.',
+  'dest.2k': 'Luxor', 'dest.2t': 'Balloons at dawn', 'dest.2b': 'Sunrise over the temples and the Valley of the Kings, seen from the air above the West Bank.',
   'dest.3k': 'Luxor West Bank', 'dest.3t': 'Valley of the Kings', 'dest.3b': 'Royal tombs with vivid paintings, opened for small groups by permit.',
-  'dest.4k': 'Cairo', 'dest.4t': 'Muhammad Ali Mosque', 'dest.4b': 'The mosque on the Citadel hill, lit up at night.',
+  'dest.4k': 'Giza', 'dest.4t': 'Grand Egyptian Museum', 'dest.4b': 'Ramesses II greets you in one of the largest archaeology museums in the world, home to Tutankhamun’s treasures.',
   'dest.5k': 'The Nile', 'dest.5t': 'Feluccas at dusk', 'dest.5b': 'Crossing the river under sail, the quietest hour in Egypt.',
 
   'tours.label': 'Tours', 'tours.title': 'Choose how you travel',
