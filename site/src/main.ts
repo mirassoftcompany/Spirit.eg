@@ -375,7 +375,7 @@ function setupWater() {
   if (!glOK) return
   lazy('#nile', async () => {
     const { createWater } = await import('./gl/water')
-    const w = createWater($('[data-water]'), img('cruise'), { horizon: 0.575, mask: [0.43, 0.39, 0.79, 0.65] })
+    const w = createWater($('[data-water]'), img('cruise'), { horizon: 0.575, mask: 'img/p/cruise-water.png' })
     api = w
     runWhileVisible('#nile', w)
     if (ScrollTrigger.isInViewport('#nile')) w.start()
