@@ -5,7 +5,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export interface Landmark { group: THREE.Group; top: number; center: number; update?: (t: number) => void }
+export interface Landmark { group: THREE.Group; top: number; center: number; update?: (t: number) => void; orient?: (cam: THREE.Vector3) => void }
 
 export const PLINTH_R = 2.6
 
@@ -464,18 +464,40 @@ export const META: Record<string, { top: number; center: number }> = {
 // A photoreal miniature render (transparent WebP) standing on the map, with a soft contact shadow.
 // `aspect` is the image's height / width; the ground of the diorama sits about a fifth up from its bottom edge.
 export const MINI_BASE = 0.2
-export function buildMini(src: string, width: number, aspect: number): Landmark {
+export const HOVER = 1.5 // miniatures float this high over the map
+export function buildMini(src: string, width: number, aspect: number, base = MINI_BASE): Landmark {
   const g = new THREE.Group(), height = width * aspect
+  // floating part: pedestal + render, bobbing gently
+  const float = new THREE.Group(); float.position.y = HOVER; g.add(float)
   const tex = new THREE.TextureLoader().load(src)
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false }))
-  spr.center.set(0.5, MINI_BASE); spr.scale.set(width, height, 1); spr.renderOrder = 10; g.add(spr)
-  const c = document.createElement('canvas'); c.width = c.height = 128
-  const x = c.getContext('2d')!, gr = x.createRadialGradient(64, 64, 0, 64, 64, 64)
-  gr.addColorStop(0, 'rgba(10,6,4,.6)'); gr.addColorStop(0.6, 'rgba(10,6,4,.3)'); gr.addColorStop(1, 'rgba(10,6,4,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128)
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.1, width * 0.75).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }))
-  sh.position.y = 0.03; sh.renderOrder = 9; g.add(sh)
-  return { group: g, top: height * (1 - MINI_BASE), center: height * (0.5 - MINI_BASE) }
+  spr.center.set(0.5, base); spr.scale.set(width, height, 1); spr.renderOrder = 10; float.add(spr)
+  // glow underneath and a fine beam down to the place
+  const glowC = document.createElement('canvas'); glowC.width = glowC.height = 128
+  const gx = glowC.getContext('2d')!, gg = gx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  gg.addColorStop(0, 'rgba(255,214,140,.9)'); gg.addColorStop(0.35, 'rgba(240,180,90,.35)'); gg.addColorStop(1, 'rgba(240,180,90,0)')
+  gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128)
+  const glowT = new THREE.CanvasTexture(glowC)
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
+  pool.position.y = 0.04; pool.renderOrder = 9; g.add(pool)
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, HOVER, 8, 1, true).translate(0, HOVER / 2, 0), new THREE.MeshBasicMaterial({ color: '#ffd796', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))
+  g.add(beam)
+  return {
+    group: g, top: HOVER + height * (1 - base), center: HOVER + height * (0.5 - base),
+    update(t) {
+      float.position.y = HOVER + Math.sin(t * 0.9) * 0.07
+      pool.material.opacity = 0.75 + Math.sin(t * 0.9) * 0.15
+    },
+    orient(cam) {
+      // face the camera and match the ellipse of the render's base at the current viewing angle
+      const d = cam.clone().sub(g.getWorldPosition(new THREE.Vector3()))
+      g.rotation.y = Math.atan2(d.x, d.z)
+      const elev = Math.max(0.25, Math.asin(Math.min(1, d.y / d.length())))
+      const xr = width * 0.47, zr = Math.min(width * 0.47, (height * 0.2) / Math.sin(elev))
+      pool.scale.set(xr * 2.2, 1, zr * 2.4)
+    },
+  }
 }
 
 export function buildLandmark(id: string, glow: THREE.Texture): Landmark | null {

@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { BORDER, NILE, ROSETTA, DAMIETTA, NASSER, PLACES, proj, W, H, type P } from '../map'
-import { buildLandmark, buildMini, META, type Landmark } from './landmarks'
+import { buildLandmark, buildMini, HOVER, META, type Landmark } from './landmarks'
 
 const S = 10 // svg units per world unit
 const toW = (ll: P, y = 0) => { const [x, z] = proj(ll); return new THREE.Vector3((x - W / 2) / S, y, (z - H / 2) / S) }
@@ -57,7 +57,7 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
-export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean, minis: Record<string, { src: string; aspect: number }> = {}) {
+export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean, minis: Record<string, { src: string; aspect: number; base: number }> = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.5))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -203,10 +203,10 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
   const PH = 0.08 // the model stands just above the relief
   const MS = (id: string) => (minis[id] ? 1 : 1.35) // procedural miniatures are drawn a bit larger
   const MW = mobile ? 7.2 : 7 // width of a miniature render on the map
-  const meta = (id: string) => (minis[id] ? { top: MW * minis[id].aspect * 0.8, center: MW * minis[id].aspect * 0.32 } : META[id])
+  const meta = (id: string) => (minis[id] ? { top: HOVER + MW * minis[id].aspect * (1 - minis[id].base), center: HOVER * 0.7 + MW * minis[id].aspect * (0.55 - minis[id].base) } : META[id])
   function ensure(p: Pin) {
     if (p.model || !META[p.id]) return
-    const m = minis[p.id] ? buildMini(minis[p.id].src, MW, minis[p.id].aspect) : buildLandmark(p.id, glow); if (!m) return
+    const m = minis[p.id] ? buildMini(minis[p.id].src, MW, minis[p.id].aspect, minis[p.id].base) : buildLandmark(p.id, glow); if (!m) return
     m.group.position.copy(p.pos).setY(p.pos.y + PH); m.group.visible = false; m.group.scale.setScalar(0.001)
     scene.add(m.group); p.model = m
   }
@@ -275,11 +275,12 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
         if (m.group.visible) {
           m.group.scale.setScalar(Math.max(0.001, e * MS(p.id)))
           m.group.position.y = p.pos.y + PH + (1 - x) * -0.6
-          m.group.rotation.y = p.face + Math.sin(t * 0.25) * 0.28
+          if (m.orient) m.orient(camera.position)
+          else m.group.rotation.y = p.face + Math.sin(t * 0.25) * 0.28
           m.update?.(t)
           if (p.lift > 0.5) { dir.target.position.copy(m.group.position); dir.position.copy(m.group.position).addScaledVector(key, 30) }
         }
-        top = Math.max(top, p.pos.y + PH + m.top * e * MS(p.id) + 0.7)
+        top = Math.max(top, p.pos.y + PH + m.top * e * MS(p.id) + 0.4)
         p.beam.visible = p.spr.visible = p.lift < 0.3
       }
       if (active && META[active] && p.id !== active) p.beam.visible = p.spr.visible = false

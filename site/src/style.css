@@ -161,10 +161,10 @@ html[lang="en"] .h1, html[lang="en"] .h2 { font-family: var(--f-latin); font-wei
 body.menu-open { overflow: hidden; }
 
 /* ================= hero ================= */
-.hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: #1b2a3a; }
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #1b2a3a; }
 .hero-stage {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: max(100vw, 150svh); height: max(66.667vw, 100svh); container-type: size;
+  /* size and position are set from script (cover-fit of a 3:2 scene, see layoutStage) */
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; --sw: 150vh;
 }
 .h-bg, .h-fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
 .h-bg { animation: skyDrift 40s ease-in-out infinite alternate; transform-origin: 30% 60%; }
@@ -174,8 +174,8 @@ body.menu-open { overflow: hidden; }
 .h-glow {
   position: absolute; z-index: 2; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background:
-    radial-gradient(60cqw 18cqw at 62% 76%, rgba(255, 170, 90, .55), transparent 70%),
-    radial-gradient(30cqw 10cqw at 72% 74%, rgba(255, 210, 150, .5), transparent 70%);
+    radial-gradient(calc(var(--sw) * .6) calc(var(--sw) * .18) at 62% 76%, rgba(255, 170, 90, .55), transparent 70%),
+    radial-gradient(calc(var(--sw) * .3) calc(var(--sw) * .1) at 72% 74%, rgba(255, 210, 150, .5), transparent 70%);
   animation: glow 6s ease-in-out infinite alternate;
 }
 @keyframes glow { from { opacity: .7; } to { opacity: 1; } }
@@ -186,12 +186,12 @@ body.menu-open { overflow: hidden; }
 }
 .h-word {
   position: absolute; z-index: 2; left: 0; width: 100%; bottom: 43.5%;
-  display: flex; justify-content: center; clip-path: inset(-80% -10% 0 -10%); padding-top: 4cqw;
-  font: 700 19cqw/.8 var(--f-latin); letter-spacing: .02em; will-change: transform;
+  display: flex; justify-content: center; clip-path: inset(-80% -10% 0 -10%); padding-top: calc(var(--sw) * .04);
+  font: 700 calc(var(--sw) * .19)/.8 var(--f-latin); letter-spacing: .02em; will-change: transform;
 }
 .h-word span {
   display: block;
-  background: linear-gradient(180deg, #ffffff 0%, #fff6ea 50%, #ffe0bd 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fff7ec 38%, #ffe2b0 62%, #f6c987 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 4px 24px rgba(60, 10, 50, .55)) drop-shadow(0 0 1px rgba(80, 20, 40, .5));
 }
@@ -532,8 +532,7 @@ img { -webkit-user-drag: none; pointer-events: none; }
   .nav-cta { display: none; }
   .sec-head.split { grid-template-columns: 1fr; }
   /* mobile: frame the great pyramid; the word sits in the sky just above its tip */
-  .hero-stage { transform: translate(-64%, -50%); }
-  .h-word { left: calc(64% - 50vw); right: auto; width: 100vw; font-size: 25vw; padding-top: 3vw; bottom: 54%; }
+  .h-word { left: var(--wl, 0px); right: auto; width: var(--ww, 100vw); font-size: 25vw; padding-top: 3vw; bottom: 54%; }
   .h-front { display: none; }
   .m3-card { left: var(--edge); right: var(--edge); top: auto; bottom: 74px; translate: none; width: auto; grid-template-columns: 96px 1fr; align-items: center; border-radius: 22px; }
   .m3-fig { aspect-ratio: 3 / 4; margin: 10px 0 10px 10px; }
@@ -592,3 +591,33 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .wait { filter: opacity(0); }
 .shown { animation: frameIn .7s cubic-bezier(.2, .7, .2, 1); }
 @keyframes frameIn { from { filter: opacity(0); } to { filter: opacity(1); } }
+
+@media (max-height: 720px) { .h-front { display: none; } }
+
+/* ---------- luxury layer ---------- */
+/* sun rays fanning up from behind the pyramids, slowly breathing */
+.h-rays {
+  position: absolute; z-index: 1; inset: -20% -10% 0; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+  background: repeating-conic-gradient(from 250deg at 64% 78%, rgba(255, 200, 140, .0) 0deg, rgba(255, 196, 130, .16) 2.2deg, rgba(255, 200, 140, 0) 5deg, rgba(255, 200, 140, 0) 9deg);
+  -webkit-mask: radial-gradient(70% 80% at 64% 78%, #000 10%, transparent 72%); mask: radial-gradient(70% 80% at 64% 78%, #000 10%, transparent 72%);
+  animation: rays 14s ease-in-out infinite alternate;
+}
+@keyframes rays { from { opacity: .35; rotate: -1.5deg; } to { opacity: .65; rotate: 1.5deg; } }
+/* fine film grain over everything */
+.grain {
+  position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain { 0% { translate: 0 0; } 20% { translate: -3% 2%; } 40% { translate: 2% -4%; } 60% { translate: -4% -1%; } 80% { translate: 3% 3%; } 100% { translate: 0 0; } }
+/* a warm light that follows the pointer (desktop) */
+.spot {
+  position: fixed; inset: 0; z-index: 89; pointer-events: none; mix-blend-mode: soft-light; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 220, 160, .55), transparent 60%);
+}
+.spot.on { opacity: 1; }
+/* the gold button catches the light every few seconds */
+.btn-gold::after { animation: sheen 5.5s var(--ease) infinite; }
+@keyframes sheen { 0%, 70% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .grain, .h-rays, .btn-gold::after { animation: none; } }
+@media (pointer: coarse) { .spot, .grain { display: none; } }

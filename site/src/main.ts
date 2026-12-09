@@ -38,6 +38,30 @@ new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
 }))).observe(document.body, { childList: true, subtree: true })
 document.querySelectorAll<HTMLImageElement>(FRAMED).forEach(hold)
 
+/* Hero scene: cover-fit a 3:2 stage in the hero (on phones, anchored on the great pyramid). Done in script so it
+   lays out the same in every browser and embedded viewer. */
+{
+  const hero = $('.hero'), stage = $('[data-stage]')
+  const layoutStage = () => {
+    const W = hero.clientWidth, H = hero.clientHeight
+    if (!W || !H) return
+    const sw = Math.max(W, H * 1.5), sh = sw / 1.5
+    const fx = W <= 820 ? 0.64 : 0.5
+    const left = Math.min(0, Math.max(W - sw, W / 2 - fx * sw))
+    Object.assign(stage.style, { width: sw + 'px', height: sh + 'px', left: left + 'px', top: (H - sh) / 2 + 'px' })
+    stage.style.setProperty('--sw', sw + 'px'); stage.style.setProperty('--wl', -left + 'px'); stage.style.setProperty('--ww', W + 'px')
+  }
+  new ResizeObserver(layoutStage).observe(hero)
+  layoutStage()
+}
+
+/* pointer light */
+if (matchMedia('(pointer: fine)').matches) {
+  const spot = $('.spot')
+  addEventListener('pointermove', (e) => { spot.style.setProperty('--mx', e.clientX + 'px'); spot.style.setProperty('--my', e.clientY + 'px'); spot.classList.add('on') }, { passive: true })
+  document.documentElement.addEventListener('pointerleave', () => spot.classList.remove('on'))
+}
+
 /* ================= build ================= */
 const MARQ = ['ギザ', 'GIZA', 'ルクソール', 'LUXOR', 'アスワン', 'ASWAN', 'アブシンベル', 'ABU SIMBEL', '白砂漠', 'WHITE DESERT', '紅海', 'RED SEA', 'カイロ', 'CAIRO']
 const marq = MARQ.map((w, i) => `<span class="${i % 2 ? 'mq-l' : 'mq-j'}">${w}</span><i>✦</i>`).join('')
@@ -83,14 +107,14 @@ $('[data-tours]').innerHTML = TOURS.map((x, i) => `
 /* ================= 3D map: steps, card, rail ================= */
 // Photoreal miniature renders (transparent WebP in public/img/m/). A place listed here shows its render;
 // any other place falls back to the procedural 3D model.
-const MINIS: Record<string, { src: string; aspect: number }> = {
-  cairo: { src: 'img/m/giza.webp', aspect: 0.521 },
-  white: { src: 'img/m/white.webp', aspect: 0.636 },
-  luxor: { src: 'img/m/luxor.webp', aspect: 0.838 },
-  aswan: { src: 'img/m/aswan.webp', aspect: 0.541 },
-  abusimbel: { src: 'img/m/abusimbel.webp', aspect: 0.662 },
-  hurghada: { src: 'img/m/hurghada.webp', aspect: 0.791 },
-  sinai: { src: 'img/m/sinai.webp', aspect: 0.684 },
+const MINIS: Record<string, { src: string; aspect: number; base: number }> = {
+  cairo: { src: 'img/m/giza.webp', aspect: 0.626, base: 0.334 },
+  white: { src: 'img/m/white.webp', aspect: 0.74, base: 0.312 },
+  luxor: { src: 'img/m/luxor.webp', aspect: 0.942, base: 0.289 },
+  aswan: { src: 'img/m/aswan.webp', aspect: 0.646, base: 0.33 },
+  abusimbel: { src: 'img/m/abusimbel.webp', aspect: 0.767, base: 0.309 },
+  hurghada: { src: 'img/m/hurghada.webp', aspect: 0.896, base: 0.294 },
+  sinai: { src: 'img/m/sinai.webp', aspect: 0.789, base: 0.306 },
 }
 
 const STEPS: Step[] = [
