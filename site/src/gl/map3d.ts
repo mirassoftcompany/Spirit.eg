@@ -55,9 +55,37 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
-export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean) {
+// A landmark that rises over the place when the camera arrives: a transparent cutout if one exists,
+// otherwise the photo in a gilded arch frame.
+function landmarkTexture(src: string, cutout: boolean, onReady: () => void) {
+  const W2 = 512, H2 = 680, c = document.createElement('canvas'); c.width = W2; c.height = H2
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
+  const im = new Image()
+  im.onload = () => {
+    const g = c.getContext('2d')!
+    if (cutout) {
+      const k = Math.min(W2 / im.width, H2 / im.height)
+      g.drawImage(im, (W2 - im.width * k) / 2, H2 - im.height * k, im.width * k, im.height * k)
+    } else {
+      const m = 14, r = (W2 - 2 * m) / 2
+      const arch = (inset: number) => { g.beginPath(); g.moveTo(m + inset, H2 - m - inset); g.lineTo(m + inset, m + r); g.arc(W2 / 2, m + r, r - inset, Math.PI, 0); g.lineTo(W2 - m - inset, H2 - m - inset); g.closePath() }
+      g.save(); g.shadowColor = 'rgba(243,217,160,.55)'; g.shadowBlur = 18; arch(0); g.fillStyle = '#d9b26a'; g.fill(); g.restore()
+      g.save(); arch(5); g.clip()
+      const k = Math.max(W2 / im.width, H2 / im.height)
+      g.drawImage(im, (W2 - im.width * k) / 2, (H2 - im.height * k) / 2, im.width * k, im.height * k)
+      const gr = g.createLinearGradient(0, H2 * 0.6, 0, H2); gr.addColorStop(0, 'rgba(6,19,23,0)'); gr.addColorStop(1, 'rgba(6,19,23,.55)')
+      g.fillStyle = gr; g.fillRect(0, 0, W2, H2); g.restore()
+      arch(11); g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 1.5; g.stroke()
+    }
+    tex.needsUpdate = true; onReady()
+  }
+  im.src = src
+  return tex
+}
+
+export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean, cutouts: Record<string, string> = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.5))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
   const scene = new THREE.Scene()
@@ -163,7 +191,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
     vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: /* glsl */ `uniform float uO; varying vec2 vUv; void main(){ gl_FragColor = vec4(vec3(1., .85, .55), (1. - vUv.y) * .85 * uO); }`,
   })
-  type Pin = { id: string; g: THREE.Group; ring: THREE.Mesh; spr: THREE.Sprite; beam: THREE.Mesh; mat: THREE.ShaderMaterial; el: HTMLElement; pos: THREE.Vector3; on: number }
+  type Pin = { id: string; g: THREE.Group; ring: THREE.Mesh; spr: THREE.Sprite; beam: THREE.Mesh; mat: THREE.ShaderMaterial; el: HTMLElement; pos: THREE.Vector3; on: number; card: THREE.Sprite | null; lift: number }
   const pins: Pin[] = PLACES.map((pl) => {
     const pos = toW(pl.ll, 0.28)
     const g = new THREE.Group(); g.position.copy(pos)
@@ -175,11 +203,18 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
     const dot = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff3d6', toneMapped: false }))
     dot.position.y = 0.01
     g.add(beam, spr, ring, dot)
+    let card: THREE.Sprite | null = null
+    if (pl.img) {
+      const cut = cutouts[pl.id]
+      const sm = new THREE.SpriteMaterial({ map: landmarkTexture(cut ?? `img/p/${pl.img}-s.webp`, !!cut, () => {}), transparent: true, depthWrite: false, toneMapped: false, opacity: 0 })
+      card = new THREE.Sprite(sm); card.center.set(0.5, 0); card.scale.set(0.001, 0.001, 1); card.position.y = 0.5; card.renderOrder = 5
+      g.add(card)
+    }
     scene.add(g)
     const el = document.createElement('div'); el.className = 'm3-label'; el.dataset.id = pl.id
     el.innerHTML = `<b>${pl.ja}</b><span>${pl.en}</span>`
     labels.appendChild(el)
-    return { id: pl.id, g, ring, spr, beam, mat, el, pos, on: 0 }
+    return { id: pl.id, g, ring, spr, beam, mat, el, pos, on: 0, card, lift: 0 }
   })
 
   // ---- camera rig
@@ -214,7 +249,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
   const v = new THREE.Vector3()
   function frame() {
     const t = clock.getElapsedTime()
-    smoothP += (progress - smoothP) * 0.08
+    smoothP += (progress - smoothP) * 0.2
     rig(smoothP)
     ;(sea.material as THREE.ShaderMaterial).uniforms.uTime.value = t
     nileMat.uniforms.uTime.value = t
@@ -225,7 +260,17 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
       p.ring.scale.setScalar(1 + k * (1.5 + p.on * 2)); (p.ring.material as THREE.MeshBasicMaterial).opacity = (1 - k) * (0.4 + p.on * 0.6)
       p.beam.scale.y = 0.6 + p.on * 0.9; p.mat.uniforms.uO.value = 0.3 + p.on * 0.9
       p.spr.position.y = 2.4 * (0.6 + p.on * 0.9); p.spr.scale.setScalar(0.9 + p.on * 1.4)
-      v.copy(p.pos).setY(p.spr.position.y + 0.3).project(camera)
+      const lw = p.id === active && p.card ? 1 : 0
+      p.lift += (lw - p.lift) * 0.12
+      if (p.card) {
+        const e = 1 - Math.pow(1 - p.lift, 3), H3 = 6.4
+        p.card.scale.set(H3 * 0.753 * e + 0.001, H3 * e + 0.001, 1)
+        p.card.position.y = 0.5 + (1 - e) * -1
+        ;(p.card.material as THREE.SpriteMaterial).opacity = Math.min(1, p.lift * 1.4)
+        p.card.visible = p.lift > 0.01
+      }
+      const top = p.card ? Math.max(p.spr.position.y + 0.3, 0.5 + 6.6 * (1 - Math.pow(1 - p.lift, 3))) : p.spr.position.y + 0.3
+      v.copy(p.pos).setY(top).project(camera)
       const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h
       p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
       p.el.style.opacity = v.z < 1 ? String(Math.min(1, 0.35 + p.on)) : '0'

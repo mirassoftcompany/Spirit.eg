@@ -107,7 +107,14 @@
     <!-- GIZA: 3D plateau, afternoon to night -->
     <section class="gz" id="giza">
       <div class="gz-pin">
-        <canvas class="gl" data-giza3d aria-label="3D Giza plateau"></canvas>
+        <div class="gz-layers" aria-hidden="true">
+          <img src="img/p/gizaday.webp" alt="" decoding="async" data-gz="0">
+          <img src="img/p/sunpyr.webp" alt="" decoding="async" data-gz="1">
+          <img src="img/p/orangepyr.webp" alt="" decoding="async" data-gz="2">
+          <img src="img/p/gizanight.webp" alt="" decoding="async" data-gz="3">
+          <img src="img/p/milkyway.webp" alt="" decoding="async" data-gz="4">
+        </div>
+        <div class="gz-stars" aria-hidden="true"></div>
         <div class="gz-shade"></div>
         <div class="wrap gz-ui">
           <div class="gz-ch" data-ch="-1 .22">
@@ -121,7 +128,7 @@
             <p data-i18n="giza.c2b"></p>
           </div>
           <div class="gz-ch gz-ch-sphinx" data-ch=".52 .72">
-            <figure class="gz-fig"><img src="img/p/sphinx.webp" alt="" loading="lazy" decoding="async"><figcaption data-i18n="giza.sphinx"></figcaption></figure>
+            <figure class="gz-fig"><img src="img/p/sphinx-s.webp" alt="" loading="lazy" decoding="async"><figcaption data-i18n="giza.sphinx"></figcaption></figure>
             <div>
               <p class="gz-num">230<small data-i18n="giza.c3u"></small></p>
               <h3 data-i18n="giza.c3t"></h3>

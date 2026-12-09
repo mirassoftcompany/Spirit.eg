@@ -3,7 +3,7 @@ import * as THREE from 'three'
 
 export function createWater(canvas: HTMLCanvasElement, src: string, opts: { horizon: number; mask: [number, number, number, number] }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25))
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const tex = new THREE.TextureLoader().load(src, (t) => { uni.uImg.value.set(t.image.width, t.image.height) })
   tex.colorSpace = THREE.SRGBColorSpace

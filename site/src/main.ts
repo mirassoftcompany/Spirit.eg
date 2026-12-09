@@ -42,7 +42,7 @@ $('[data-nile-track]').innerHTML = NILE.map((n, i) => `
       <p class="stop-day" data-i18n="nile.${n.k}.d"></p>
       <h3 data-i18n="nile.${n.k}.t"></h3>
       <p data-i18n="nile.${n.k}.b"></p>
-      <figure class="stop-sub"><img src="${img(n.ph)}" alt="" loading="lazy" decoding="async"></figure>
+      <figure class="stop-sub"><img src="${img(n.ph + '-s')}" alt="" loading="lazy" decoding="async"></figure>
     </div>
   </article>`).join('')
 
@@ -81,11 +81,11 @@ function renderCard(i: number) {
   const s = STEPS[i], card = $('[data-m3-card]')
   const n = `<span class="m3-n">${String(i + 1).padStart(2, '0')}<i>/ ${String(STEPS.length).padStart(2, '0')}</i></span>`
   if (!s.id) {
-    card.innerHTML = `<figure class="m3-fig"><img src="${img('hero')}" alt=""></figure>
+    card.innerHTML = `<figure class="m3-fig"><img src="${img('hero-s')}" alt=""></figure>
       <div class="m3-body">${n}<p class="m3-k">${t('map.ovk')}</p><h3>${t('map.ovt')}</h3><p>${t('map.ovb')}</p></div>`
   } else {
     const p = PLACES.find((x) => x.id === s.id)!
-    card.innerHTML = `<figure class="m3-fig"><img src="${img(p.img!)}" alt=""></figure>
+    card.innerHTML = `<figure class="m3-fig"><img src="${img(p.img! + '-s')}" alt=""></figure>
       <div class="m3-body">${n}<p class="m3-k">${lang === 'ja' ? p.en : p.ja}</p><h3>${lang === 'ja' ? p.ja : p.en}</h3><p>${lang === 'ja' ? p.dja : p.den}</p>
       <a class="btn btn-glass btn-sm" href="#contact"><span>${t('map.more')}</span><i class="arrow"></i></a></div>`
   }
@@ -125,7 +125,7 @@ function renderDestCopy(i: number, animate = true) {
   const order = [1, 2, 3].map((o) => (i + o) % DEST.length)
   $('[data-dest-cards]').innerHTML = order.map((j) => `
     <button type="button" class="dcard" data-go="${j}">
-      <img src="${img(DEST[j])}" alt="" loading="lazy" decoding="async">
+      <img src="${img(DEST[j] + '-s')}" alt="" decoding="async">
       <span><small>${t(`dest.${j + 1}k`)}</small><b>${t(`dest.${j + 1}t`)}</b></span>
     </button>`).join('')
   $$<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => goDest(+b.dataset.go!, b)))
@@ -198,7 +198,7 @@ renderLangBits()
 /* ================= smooth scroll ================= */
 let lenis: Lenis | null = null
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 })
+  lenis = new Lenis({ lerp: 0.14 })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((tm) => lenis!.raf(tm * 1000))
   gsap.ticker.lagSmoothing(0)
@@ -222,6 +222,8 @@ function dust() {
   const ps = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.6, s: 0.15 + Math.random() * 0.5, o: Math.random() * 6.28 }))
   const size = () => { const d = Math.min(devicePixelRatio, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0) }
   size(); addEventListener('resize', size)
+  const spark = document.createElement('canvas'); spark.width = spark.height = 32
+  { const s = spark.getContext('2d')!, gr = s.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,236,200,1)'); gr.addColorStop(0.25, 'rgba(255,200,130,.6)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); s.fillStyle = gr; s.fillRect(0, 0, 32, 32) }
   ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', onToggle: (s) => { on = s.isActive; if (on) tick() } })
   function tick() {
     if (!on) return
@@ -231,8 +233,7 @@ function dust() {
       p.y -= p.s * 0.0006; p.x += Math.sin(tm * 0.6 + p.o) * 0.00025
       if (p.y < -0.02) { p.y = 1.02; p.x = Math.random() }
       const a = 0.35 + 0.35 * Math.sin(tm * 2 + p.o)
-      g.beginPath(); g.fillStyle = `rgba(255,214,160,${a})`; g.shadowColor = 'rgba(255,190,120,.9)'; g.shadowBlur = 8
-      g.arc(p.x * w, p.y * h, p.r, 0, 6.283); g.fill()
+      g.globalAlpha = a; g.drawImage(spark, p.x * w - p.r * 4, p.y * h - p.r * 4, p.r * 8, p.r * 8)
     }
     requestAnimationFrame(tick)
   }
@@ -256,7 +257,7 @@ function setupMap() {
   }
   let api: { setProgress(p: number): void } | null = null
   mapST = ScrollTrigger.create({
-    trigger: '#places', start: 'top top', end: () => '+=' + innerHeight * (N - 1) * 0.85,
+    trigger: '#places', start: 'top top', end: () => '+=' + innerHeight * (N - 1) * 0.6,
     pin: '.m3-pin', scrub: true, anticipatePin: 1,
     onUpdate: (s) => { api?.setProgress(s.progress); onStep(s.progress) },
   })
@@ -284,21 +285,30 @@ function setupGiza() {
     clock.textContent = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
     bar.style.transform = `scaleY(${p})`
   }
-  let api: { setProgress(p: number): void } | null = null
-  const st = ScrollTrigger.create({
-    trigger: '#giza', start: 'top top', end: () => '+=' + innerHeight * 4,
+  // Real photographs from afternoon to night, cross-faded with a slow push-in (opacity and transform only).
+  const layers = $$<HTMLImageElement>('[data-gz]')
+  const at = [0, 0.2, 0.44, 0.66, 0.88]
+  const stars = $('.gz-stars')
+  const sm = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k) }
+  const paint = (p: number) => {
+    layers.forEach((im, i) => {
+      const o = i === 0 ? 1 : sm(at[i] - 0.07, at[i] + 0.03, p)
+      const next = at[i + 1] ?? 1.15
+      const local = Math.min(1, Math.max(0, (p - at[i] + 0.07) / (next - at[i] + 0.1)))
+      im.style.opacity = String(o)
+      im.style.transform = `scale(${(1.14 - local * 0.12).toFixed(4)})`
+      im.style.visibility = o > 0.001 ? 'visible' : 'hidden'
+    })
+    stars.style.opacity = String(sm(0.6, 0.72, p))
+  }
+  ScrollTrigger.create({
+    trigger: '#giza', start: 'top top', end: () => '+=' + innerHeight * 3.2,
     pin: '.gz-pin', scrub: true, anticipatePin: 1,
-    onUpdate: (s) => { api?.setProgress(s.progress); show(s.progress) },
+    onUpdate: (s) => { show(s.progress); paint(s.progress) },
   })
-  show(0)
-  if (!glOK) return
-  lazy('#giza', async () => {
-    const { createGiza } = await import('./gl/giza3d')
-    const g = createGiza($('[data-giza3d]'), mobile)
-    api = g; g.setProgress(st.progress)
-    runWhileVisible('#giza', g)
-    if (ScrollTrigger.isInViewport('#giza')) g.start()
-  })
+  show(0); paint(0)
+  const sky = Array.from({ length: 140 }, () => `${(Math.random() * 100).toFixed(2)}vw ${(Math.random() * 48).toFixed(2)}vh 0 ${Math.random() < 0.2 ? 1 : 0}px rgba(255,255,255,${(0.4 + Math.random() * 0.6).toFixed(2)})`)
+  stars.style.boxShadow = sky.join(',')
 }
 
 function setupWater() {
@@ -393,4 +403,12 @@ if (reduce) {
   })
 }
 
-addEventListener('load', () => ScrollTrigger.refresh())
+addEventListener('load', () => {
+  ScrollTrigger.refresh()
+  // Warm up: fetch the 3D code and the map card photos while the visitor reads the hero.
+  const idle = (cb: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 600))
+  idle(() => {
+    if (glOK) { import('./gl/map3d'); import('./gl/water') }
+    ;['hero-s', ...PLACES.filter((p) => p.img).map((p) => p.img + '-s'), 'gizaday', 'sunpyr', 'cruise'].forEach((n) => { const i = new Image(); i.src = img(n) })
+  })
+})
