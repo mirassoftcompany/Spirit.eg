@@ -316,7 +316,7 @@ function setupMap() {
   if (!glOK) return
   lazy('#places', async () => {
     const { createMap } = await import('./gl/map3d')
-    const m = createMap($('[data-map3d]'), $('[data-m3-labels]'), mobile ? STEPS.map((x) => ({ ...x, d: x.d * (x.id ? 1.8 : 1.62) })) : STEPS, mobile, MINIS)
+    const m = await createMap($('[data-map3d]'), $('[data-m3-labels]'), mobile ? STEPS.map((x) => ({ ...x, d: x.d * (x.id ? 1.8 : 2.3) })) : STEPS, mobile, MINIS)
     api = m; m.setProgress(mapST!.progress)
     runWhileVisible('#places', m)
     if (ScrollTrigger.isInViewport('#places')) m.start()

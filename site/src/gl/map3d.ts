@@ -1,7 +1,7 @@
 // 3D relief map of Egypt: a lit diorama the camera flies across as you scroll.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { BORDER, NILE, ROSETTA, DAMIETTA, NASSER, PLACES, proj, W, H, type P } from '../map'
+import { BORDER, NILE, ROSETTA, DAMIETTA, PLACES, proj, W, H, type P } from '../map'
 import { buildLandmark, buildMini, HOVER, META, type Landmark } from './landmarks'
 
 const S = 10 // svg units per world unit
@@ -16,39 +16,6 @@ float fbm(vec2 p){ float f = 0., a = .5; for (int i = 0; i < 6; i++) { f += a * 
 
 export interface Step { id: string | null; d: number; phi: number; theta: number }
 
-function paintMask(): HTMLCanvasElement {
-  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N
-  const g = c.getContext('2d')!
-  const sx = N / W, sy = N / H
-  const pt = (ll: P) => { const [x, y] = proj(ll); return [x * sx, y * sy] as const }
-  const line = (pts: P[], w: number, col: string, blur: number) => {
-    g.save(); g.filter = `blur(${blur}px)`; g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'
-    g.beginPath(); pts.forEach((p, i) => { const [x, y] = pt(p); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.stroke(); g.restore()
-  }
-  const blob = (ll: P, r: number, col: string, blur = 6) => {
-    g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = col; const [x, y] = pt(ll); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore()
-  }
-  g.fillStyle = '#000'; g.fillRect(0, 0, N, N)
-  g.globalCompositeOperation = 'lighter'
-  // G: mountains (Red Sea hills, south Sinai)
-  line([[33.0, 28.3], [33.6, 27.2], [34.2, 26.0], [34.8, 24.8], [35.4, 23.6], [35.9, 22.4]], 60, 'rgb(0,200,0)', 22)
-  line([[33.6, 29.2], [33.9, 28.6], [34.1, 28.3]], 44, 'rgb(0,230,0)', 14)
-  line([[32.4, 22.4], [33.0, 23.0]], 30, 'rgb(0,90,0)', 18)
-  // R: vegetation — Nile valley, Delta, Fayoum, oases
-  line(NILE, 16, 'rgb(220,0,0)', 5)
-  line(NILE, 6, 'rgb(255,0,0)', 1)
-  g.save(); g.filter = 'blur(6px)'; g.fillStyle = 'rgb(235,0,0)'; g.beginPath()
-  ;[[31.15, 30.2], ...ROSETTA.slice(1), [30.9, 31.5], [31.4, 31.55], ...DAMIETTA.slice(1).reverse()].forEach((p, i) => { const [x, y] = pt(p as P); i ? g.lineTo(x, y) : g.moveTo(x, y) })
-  g.closePath(); g.fill(); g.restore()
-  blob([30.8, 29.3], 14, 'rgb(200,0,0)')
-  ;([[25.52, 29.2], [28.85, 28.35], [27.95, 27.05], [29.0, 25.5], [30.55, 25.45]] as P[]).forEach((p) => blob(p, 7, 'rgb(170,0,0)', 4))
-  // B: water — Lake Nasser, the Nile itself, Lake Qarun
-  g.save(); g.fillStyle = 'rgb(0,0,255)'; g.beginPath(); NASSER.forEach((p, i) => { const [x, y] = pt(p); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.closePath(); g.fill(); g.restore()
-  line(NILE, 3, 'rgb(0,0,255)', 0.5)
-  blob([30.6, 29.47], 4, 'rgb(0,0,255)', 1)
-  return c
-}
-
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128
   const g = c.getContext('2d')!, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64)
@@ -57,7 +24,14 @@ function glowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
-export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean, minis: Record<string, { src: string; aspect: number; base: number }> = {}) {
+// ---- real terrain: SRTM-derived elevation (sqrt-encoded in R, Egypt mask in G) and NASA Blue Marble albedo
+const BASE = 0.22 // land surface at sea level
+const HS = 1.5 // world units for 2700 m (about 9x vertical exaggeration)
+function loadImg(src: string) {
+  return new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src })
+}
+
+export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps: Step[], mobile: boolean, minis: Record<string, { src: string; aspect: number; base: number }> = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.5))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -74,55 +48,85 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
   const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 600)
   const t0 = performance.now()
   const clock = { getElapsedTime: () => (performance.now() - t0) / 1000 }
-  const light = new THREE.Vector3(-0.55, 0.75, 0.35).normalize()
-
-  // ---- land (extruded diorama tile)
-  const shape = new THREE.Shape(BORDER.map((ll) => { const v = toW(ll); return new THREE.Vector2(v.x, v.z) }))
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 2.2, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.22, bevelSegments: 3, curveSegments: 2 })
-  geo.rotateX(Math.PI / 2)
-  {
-    const pos = geo.attributes.position, uv = geo.attributes.uv
-    for (let i = 0; i < pos.count; i++) {
-      const sx = pos.getX(i) * S + W / 2, sz = pos.getZ(i) * S + H / 2
-      uv.setXY(i, sx / W, 1 - sz / H)
-    }
-    uv.needsUpdate = true
+  const [hImg, aImg, nImg] = await Promise.all(['height', 'albedo', 'normal'].map((f) => loadImg(`img/geo/${f}.webp`)))
+  // CPU copy of the elevation so pins, rivers and walls sit on the relief
+  const hc = document.createElement('canvas'); hc.width = hImg.naturalWidth; hc.height = hImg.naturalHeight
+  const hctx = hc.getContext('2d', { willReadFrequently: true })!; hctx.drawImage(hImg, 0, 0)
+  const hd = hctx.getImageData(0, 0, hc.width, hc.height).data, HW = hc.width, HH = hc.height
+  const elev = (wx: number, wz: number) => {
+    const fx = Math.min(HW - 1.001, Math.max(0, ((wx * S + W / 2) / W) * HW - 0.5)), fy = Math.min(HH - 1.001, Math.max(0, ((wz * S + H / 2) / H) * HH - 0.5))
+    const x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0, at = (x: number, y: number) => hd[(y * HW + x) * 4] / 255
+    const r = (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty
+    return BASE + r * r * HS
   }
-  const mask = new THREE.CanvasTexture(paintMask())
+  const onLand = (ll: P, lift: number) => { const v = toW(ll); v.y = elev(v.x, v.z) + lift; return v }
+  const hTex = new THREE.Texture(hImg); hTex.colorSpace = THREE.NoColorSpace; hTex.generateMipmaps = false; hTex.minFilter = hTex.magFilter = THREE.LinearFilter; hTex.needsUpdate = true
+  const aTex = new THREE.Texture(aImg); aTex.colorSpace = THREE.SRGBColorSpace; aTex.anisotropy = renderer.capabilities.getMaxAnisotropy(); aTex.needsUpdate = true
+  // normal map (x, z) and ambient occlusion baked offline from the float elevation
+  const nTex = new THREE.Texture(nImg); nTex.colorSpace = THREE.NoColorSpace; nTex.anisotropy = aTex.anisotropy; nTex.needsUpdate = true
+
+  // ---- land: a finely tessellated sheet displaced by the real elevation, clipped to Egypt's border
+  const SEG = mobile ? 300 : 560
+  const geo = new THREE.PlaneGeometry(W / S, H / S, SEG, Math.round((SEG * H) / W)).rotateX(-Math.PI / 2)
+  const sun = new THREE.Vector3(-0.62, 0.52, 0.58).normalize()
   const landTop = new THREE.ShaderMaterial({
-    uniforms: { uMask: { value: mask }, uLight: { value: light }, uTime: { value: 0 }, uFocus: { value: new THREE.Vector2() }, uDim: { value: 0 } },
-    vertexShader: /* glsl */ `varying vec2 vUv; varying vec3 vPos;
-      void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.); vPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: /* glsl */ `uniform sampler2D uMask; uniform vec3 uLight; uniform vec2 uFocus; uniform float uDim; varying vec2 vUv; varying vec3 vPos;
-      ${GLSL_NOISE}
-      float height(vec2 p, vec3 m){
-        float dunes = fbm(p * .3) * .9 + abs(sin(p.x * 2.1 + p.y * .9 + fbm(p * 1.1) * 5.)) * .12;
-        float mount = pow(fbm(p * 1.2 + 7.), 1.6) * 2.2 * m.g;
-        return dunes + mount - m.r * .25;
-      }
+    uniforms: {
+      uH: { value: hTex }, uA: { value: aTex }, uN: { value: nTex }, uSun: { value: sun }, uFocus: { value: new THREE.Vector2() }, uDim: { value: 0 },
+      uTx: { value: new THREE.Vector2(1 / HW, 1 / HH) }, uWorld: { value: new THREE.Vector2(W / S, H / S) }, uBase: { value: BASE }, uHS: { value: HS },
+    },
+    vertexShader: /* glsl */ `uniform sampler2D uH; uniform float uBase, uHS; varying vec2 vUv; varying vec3 vPos;
+      void main(){ vUv = uv; float r = texture2D(uH, uv).r; vec3 p = position; p.y = uBase + r * r * uHS;
+        vec4 wp = modelMatrix * vec4(p, 1.); vPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: /* glsl */ `uniform sampler2D uH, uA, uN; uniform vec3 uSun; uniform vec2 uFocus; uniform float uDim; varying vec2 vUv; varying vec3 vPos;
       void main(){
-        vec3 m = texture2D(uMask, vUv).rgb;
-        vec2 p = vPos.xz; float e = .04;
-        float h0 = height(p, m), hx = height(p + vec2(e, 0.), m), hz = height(p + vec2(0., e), m);
-        vec3 n = normalize(vec3(-(hx - h0) / e * 2.0, 1., -(hz - h0) / e * 2.0));
-        float dif = clamp(dot(n, uLight), 0., 1.);
-        vec3 sandA = vec3(.95, .69, .38), sandB = vec3(.72, .44, .22), rock = vec3(.36, .21, .12), green = vec3(.20, .34, .14), water = vec3(.10, .55, .62);
-        vec3 col = mix(sandB, sandA, smoothstep(.25, .75, fbm(p * .18 + 3.)));
-        col = mix(col, rock, smoothstep(.15, .8, m.g) * smoothstep(.25, .9, h0));
-        col = mix(col, green, smoothstep(.05, .7, m.r));
-        col *= .26 + 1.0 * dif;
-        col = mix(col, water * (.75 + .4 * dif), smoothstep(.2, .7, m.b));
-        float rim = smoothstep(.0, .02, min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y)));
+        if (texture2D(uH, vUv).g < .5) discard;
+        vec3 nm = texture2D(uN, vUv).rgb; vec2 nxz = nm.rg * 2. - 1.;
+        vec3 n = normalize(vec3(nxz.x, sqrt(max(0., 1. - dot(nxz, nxz))), nxz.y));
+        float cav = clamp((nm.b - .32) / .64, 0., 1.);
+        vec3 alb = texture2D(uA, vUv).rgb;
+        float dif = max(dot(n, uSun), 0.);
+        vec3 V = normalize(cameraPosition - vPos);
+        vec3 sky = mix(vec3(.30, .24, .20), vec3(.62, .70, .80), n.y * .5 + .5);
+        vec3 col = alb * (vec3(1.55, 1.32, 1.05) * dif + sky * .42) * mix(.66, 1.14, cav);
+        // water (Lake Nasser, the Nile, the delta lakes): dark, cool pixels get a sky sheen
+        float wet = smoothstep(.10, .02, max(alb.r, alb.g)) * step(alb.r, alb.b + .02);
+        vec3 R = reflect(-uSun, vec3(0., 1., 0.));
+        col = mix(col, vec3(.04, .12, .16) + vec3(1., .85, .6) * pow(max(dot(R, V), 0.), 80.) * 1.4 + vec3(.1, .18, .22) * (1. - V.y), wet);
+        // soft warm haze with distance from the camera
+        col = mix(col, vec3(.55, .42, .30), smoothstep(45., 140., distance(cameraPosition, vPos)) * .22);
         col *= 1. - uDim * .62 * smoothstep(3., 9., distance(vPos.xz, uFocus));
         col = mix(col, vec3(dot(col, vec3(.33))), uDim * .35 * smoothstep(2.6, 7., distance(vPos.xz, uFocus)));
-        gl_FragColor = vec4(col * (.92 + .08 * rim), 1.);
+        gl_FragColor = vec4(col, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   })
-  const landSide = new THREE.MeshStandardMaterial({ color: '#3a2716', roughness: 0.9, metalness: 0.1 })
-  const land = new THREE.Mesh(geo, [landTop, landSide])
-  scene.add(land)
+  scene.add(new THREE.Mesh(geo, landTop))
+  // the cut edge of the diorama: layered earth from the coastline down to the sea floor
+  const ring = BORDER.map((ll) => toW(ll))
+  const wp: number[] = [], wi: number[] = [], wv: number[] = []
+  let acc = 0
+  ring.forEach((p, i) => {
+    if (i) acc += p.distanceTo(ring[i - 1])
+    wp.push(p.x, elev(p.x, p.z) + 0.01, p.z, p.x, -0.26, p.z); wv.push(acc, 1, acc, 0)
+    const j = (i + 1) % ring.length; wi.push(i * 2, i * 2 + 1, j * 2, j * 2, i * 2 + 1, j * 2 + 1)
+  })
+  const wall = new THREE.BufferGeometry()
+  wall.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wall.setAttribute('uv', new THREE.Float32BufferAttribute(wv, 2)); wall.setIndex(wi)
+  scene.add(new THREE.Mesh(wall, new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `varying vec3 vPos; void main(){ vec4 wp = modelMatrix * vec4(position, 1.); vPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: /* glsl */ `varying vec3 vPos;
+      ${GLSL_NOISE}
+      void main(){
+        float y = vPos.y; float w = fbm(vec2((vPos.x + vPos.z) * 2.2, y * 6.));
+        float band = fract(y * 14. + w * 1.2);
+        vec3 col = mix(vec3(.30, .20, .12), vec3(.46, .33, .20), smoothstep(.2, .8, band));
+        col *= .45 + .55 * smoothstep(-.26, .3, y); // wet and shadowed at the waterline
+        gl_FragColor = vec4(col, 1.);
+        #include <colorspace_fragment>
+      }`,
+  })))
   scene.add(new THREE.HemisphereLight('#ffe9c8', '#2a1a12', 0.75))
   const key = new THREE.Vector3(-0.78, 0.5, 0.38).normalize()
   const dir = new THREE.DirectionalLight('#ffd29a', 3.4); dir.position.copy(key).multiplyScalar(50); scene.add(dir, dir.target)
@@ -150,14 +154,14 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
         #include <colorspace_fragment>
       }`,
   }))
-  sea.position.y = -1.6
+  sea.position.y = -0.2
   scene.add(sea)
 
   // ---- gold coastline and glow
-  const borderPts = BORDER.map((ll) => toW(ll, 0.24))
+  const borderPts = BORDER.map((ll) => onLand(ll, 0.02))
   const borderCurve = new THREE.CatmullRomCurve3(borderPts, true, 'catmullrom', 0.1)
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(borderCurve, 600, 0.055, 6, true), new THREE.MeshBasicMaterial({ color: '#f3d9a0', toneMapped: false })))
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(borderCurve, 600, 0.32, 8, true), new THREE.MeshBasicMaterial({ color: '#d9b26a', transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })))
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(borderCurve, 1400, 0.04, 6, true), new THREE.MeshBasicMaterial({ color: '#f3d9a0', toneMapped: false })))
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(borderCurve, 1400, 0.26, 8, true), new THREE.MeshBasicMaterial({ color: '#d9b26a', transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false })))
 
   // ---- the Nile: flowing light
   const nileMat = new THREE.ShaderMaterial({
@@ -167,10 +171,10 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
       void main(){ float f = fract(vUv.x * 16. - uTime * .3); float pulse = smoothstep(0., .12, f) * smoothstep(.4, .12, f);
         gl_FragColor = vec4(vec3(.22, .82, .76) + pulse * vec3(.75, .95, .9), 1.); }`,
   })
-  const nileCurve = new THREE.CatmullRomCurve3(NILE.map((ll) => toW(ll, 0.27)))
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(nileCurve, 300, 0.075, 6), nileMat))
-  for (const br of [ROSETTA, DAMIETTA]) scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(br.map((ll) => toW(ll, 0.27))), 60, 0.05, 6), nileMat))
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(nileCurve, 300, 0.4, 8), new THREE.MeshBasicMaterial({ color: '#3fd6c6', transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false })))
+  const nileCurve = new THREE.CatmullRomCurve3(NILE.map((ll) => onLand(ll, 0.03)))
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(nileCurve, 900, 0.032, 6), nileMat))
+  for (const br of [ROSETTA, DAMIETTA]) scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(br.map((ll) => onLand(ll, 0.03))), 200, 0.026, 6), nileMat))
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(nileCurve, 900, 0.2, 8), new THREE.MeshBasicMaterial({ color: '#3fd6c6', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false })))
 
   // ---- pins: beam, beacon, pulse ring
   const glow = glowTexture()
@@ -181,7 +185,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
   })
   type Pin = { id: string; g: THREE.Group; ring: THREE.Mesh; spr: THREE.Sprite; beam: THREE.Mesh; mat: THREE.ShaderMaterial; el: HTMLElement; pos: THREE.Vector3; on: number; model: Landmark | null; lift: number; face: number }
   const pins: Pin[] = PLACES.map((pl) => {
-    const pos = toW(pl.ll, 0.28)
+    const pos = onLand(pl.ll, 0.04)
     const g = new THREE.Group(); g.position.copy(pos)
     const mat = beamMat.clone()
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 8, 1, true).translate(0, 1.2, 0), mat)
@@ -220,7 +224,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
 
   // ---- camera rig
   const target = new THREE.Vector3(), camPos = new THREE.Vector3()
-  const focus = (id: string | null) => (id ? pins.find((p) => p.id === id)!.pos.clone().setY(PH + 0.3 + (meta(id)?.center ?? 0) * MS(id)) : new THREE.Vector3(0, 0, mobile ? -4.5 : 1.5))
+  const focus = (id: string | null) => (id ? ((p) => p.pos.clone().setY(p.pos.y + PH + 0.02 + (meta(id)?.center ?? 0) * MS(id)))(pins.find((p) => p.id === id)!) : new THREE.Vector3(0, 0, mobile ? -4.5 : 1.5))
   const keys = steps.map((s) => ({ ...s, t: focus(s.id) }))
   let progress = 0, smoothP = 0, active: string | null = null
   const ease = (x: number) => x * x * (3 - 2 * x)
