@@ -1,6 +1,9 @@
 // 3D relief map of Egypt: a lit diorama the camera flies across as you scroll.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { Line2 } from 'three/examples/jsm/lines/Line2.js'
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { BORDER, NILE, ROSETTA, DAMIETTA, PLACES, proj, W, H, type P } from '../map'
 import { buildLandmark, buildMini, HOVER, META, type Landmark } from './landmarks'
 
@@ -175,11 +178,22 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
   sea.position.y = FLOOR - 0.06
   scene.add(sea)
 
-  // ---- gold coastline and glow
-  const borderPts = BORDER.map((ll) => onLand(ll, 0.02))
-  const borderCurve = new THREE.CatmullRomCurve3(borderPts, true, 'catmullrom', 0.1)
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(borderCurve, 1400, 0.04, 6, true), new THREE.MeshBasicMaterial({ color: '#f3d9a0', toneMapped: false })))
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(borderCurve, 1400, 0.26, 8, true), new THREE.MeshBasicMaterial({ color: '#d9b26a', transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false })))
+  // ---- gold neon border: a pixel-width line draped on the relief, so it reads all the way round at any distance
+  const ringW = BORDER.map((ll) => toW(ll)); ringW.push(ringW[0])
+  const bp: number[] = []
+  for (let i = 0; i < ringW.length - 1; i++) {
+    const p = ringW[i], q = ringW[i + 1], n = Math.max(1, Math.ceil(p.distanceTo(q) / 0.08))
+    for (let k = 0; k < n; k++) { const x = p.x + (q.x - p.x) * (k / n), z = p.z + (q.z - p.z) * (k / n); bp.push(x, elev(x, z) + 0.05, z) }
+  }
+  bp.push(bp[0], bp[1], bp[2])
+  const lineMats: LineMaterial[] = []
+  const neon = (width: number, color: string, opacity: number, additive: boolean) => {
+    const g = new LineGeometry(); g.setPositions(bp)
+    const m = new LineMaterial({ color, linewidth: width, transparent: opacity < 1, opacity, depthWrite: !additive, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false })
+    lineMats.push(m); const l = new Line2(g, m); l.computeLineDistances(); scene.add(l)
+  }
+  neon(mobile ? 5 : 7, '#c9963f', 0.16, true)
+  neon(mobile ? 1.1 : 1.6, '#f6dca2', 0.95, false)
 
   // ---- the Nile: flowing light
   const nileMat = new THREE.ShaderMaterial({
@@ -268,6 +282,7 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
     if (mobile || w < 821) { camera.aspect = w / (h * 1.16); camera.setViewOffset(w, h * 1.16, 0, h * 0.16, w, h) }
     else { camera.aspect = (w * 1.36) / h; camera.setViewOffset(w * 1.36, h, w * 0.36, 0, w, h) }
     camera.updateProjectionMatrix()
+    for (const m of lineMats) m.resolution.set(w, h)
   }
   const v = new THREE.Vector3()
   const head = canvas.parentElement?.querySelector<HTMLElement>('.m3-head .h2') ?? null
