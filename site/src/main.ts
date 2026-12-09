@@ -108,13 +108,13 @@ $('[data-tours]').innerHTML = TOURS.map((x, i) => `
 // Photoreal miniature renders (transparent WebP in public/img/m/). A place listed here shows its render;
 // any other place falls back to the procedural 3D model.
 const MINIS: Record<string, { src: string; aspect: number; base: number }> = {
-  cairo: { src: 'img/m/giza.webp', aspect: 0.626, base: 0.334 },
-  white: { src: 'img/m/white.webp', aspect: 0.74, base: 0.312 },
-  luxor: { src: 'img/m/luxor.webp', aspect: 0.942, base: 0.289 },
-  aswan: { src: 'img/m/aswan.webp', aspect: 0.646, base: 0.33 },
-  abusimbel: { src: 'img/m/abusimbel.webp', aspect: 0.767, base: 0.309 },
-  hurghada: { src: 'img/m/hurghada.webp', aspect: 0.896, base: 0.294 },
-  sinai: { src: 'img/m/sinai.webp', aspect: 0.789, base: 0.306 },
+  cairo: { src: 'img/m/giza.webp', aspect: 0.656, base: 0.364 },
+  white: { src: 'img/m/white.webp', aspect: 0.77, base: 0.339 },
+  luxor: { src: 'img/m/luxor.webp', aspect: 0.973, base: 0.311 },
+  aswan: { src: 'img/m/aswan.webp', aspect: 0.676, base: 0.359 },
+  abusimbel: { src: 'img/m/abusimbel.webp', aspect: 0.797, base: 0.335 },
+  hurghada: { src: 'img/m/hurghada.webp', aspect: 0.926, base: 0.316 },
+  sinai: { src: 'img/m/sinai.webp', aspect: 0.819, base: 0.332 },
 }
 
 const STEPS: Step[] = [
