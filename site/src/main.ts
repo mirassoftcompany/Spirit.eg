@@ -6,6 +6,9 @@ import Lenis from 'lenis'
 import { applyLang, type Lang } from './i18n'
 import { mapSVG, PLACES } from './map'
 import { gizaScene, nileScene } from './scenes'
+import { protect } from './protect'
+
+protect()
 
 gsap.registerPlugin(ScrollTrigger)
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches

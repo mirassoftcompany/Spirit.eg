@@ -354,3 +354,21 @@ section.tours, section.why, section.journal { padding: clamp(96px, 12vw, 160px) 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- preview protection ---------- */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img, svg { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+.pin, .pin * { pointer-events: auto; }
+.egypt { pointer-events: auto; }
+[data-veil] {
+  position: fixed; inset: 0; z-index: 2147483647; display: none; place-items: center;
+  background: var(--paper); color: var(--ink); text-align: center;
+}
+[data-veil] div { display: grid; gap: 8px; }
+[data-veil] b { font-family: var(--f-display); font-size: 28px; letter-spacing: .2em; }
+[data-veil] span { font-size: 13px; color: var(--ink-2); }
+.veiled [data-veil] { display: grid; }
+@media print {
+  body > *:not([data-veil]) { display: none !important; }
+  [data-veil] { display: grid !important; position: static; height: 100vh; }
+}
