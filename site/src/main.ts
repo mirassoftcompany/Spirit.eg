@@ -405,6 +405,7 @@ if (reduce) {
     .from('.hero-stats > div', { y: 24, opacity: 0, duration: 0.9, stagger: 0.07 }, '<0.1')
     .from('.nav', { y: -30, opacity: 0, duration: 0.9 }, '<')
     .from('.hero-tate', { opacity: 0, x: 20, duration: 1 }, '<')
+    .add(() => $('.h-word').classList.add('free'), '-=0.2')
     .add(startTimer)
 
   if (fine) {

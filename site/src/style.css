@@ -190,7 +190,7 @@ body.menu-open { overflow: hidden; }
   font: 700 calc(var(--sw) * .19)/.8 var(--f-latin); letter-spacing: .02em; will-change: transform;
 }
 .h-word span {
-  display: block;
+  display: block; padding: .14em .02em .1em; margin: -.14em -.02em -.1em; /* room for glyph overshoot so the gradient covers it */
   background: linear-gradient(180deg, #ffffff 0%, #fff7ec 38%, #ffe2b0 62%, #f6c987 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 4px 24px rgba(60, 10, 50, .55)) drop-shadow(0 0 1px rgba(80, 20, 40, .5));
@@ -621,3 +621,5 @@ img { -webkit-user-drag: none; pointer-events: none; }
 @keyframes sheen { 0%, 70% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .grain, .h-rays, .btn-gold::after { animation: none; } }
 @media (pointer: coarse) { .spot, .grain { display: none; } }
+
+.h-word.free { clip-path: none; }

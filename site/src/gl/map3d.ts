@@ -248,6 +248,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
     camera.updateProjectionMatrix()
   }
   const v = new THREE.Vector3()
+  const head = canvas.parentElement?.querySelector<HTMLElement>('.m3-head .h2') ?? null
   let last = 0
   function frame() {
     const t = clock.getElapsedTime()
@@ -258,6 +259,7 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
     rig(smoothP)
     ;(sea.material as THREE.ShaderMaterial).uniforms.uTime.value = t
     nileMat.uniforms.uTime.value = t
+    const cand: { p: Pin; x: number; y: number; show: boolean; o: number }[] = []
     for (const p of pins) {
       const want = p.id === active ? 1 : active ? 0.25 : 0.7
       p.on += (want - p.on) * kf(0.1)
@@ -288,8 +290,24 @@ export function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, steps:
       v.copy(p.pos).setY(top).project(camera)
       const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h
       p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
-      p.el.style.opacity = v.z < 1 && !(active && META[active] && p.id !== active) ? String(Math.min(1, 0.35 + p.on)) : '0'
+      const show = v.z < 1 && !(active && META[active] && p.id !== active)
+      cand.push({ p, x, y, show, o: Math.min(1, 0.35 + p.on) })
       p.el.classList.toggle('on', p.id === active)
+    }
+    // labels never sit on each other or on the section title: the active one wins, then map order
+    const taken: [number, number, number, number][] = []
+    const hs = head && head.parentElement ? parseFloat(head.parentElement.style.opacity || '1') : 0
+    if (head && hs > 0.15) {
+      const hr = head.getBoundingClientRect(), cr = canvas.getBoundingClientRect()
+      taken.push([hr.left - cr.left - 8, hr.top - cr.top - 8, hr.right - cr.left + 8, hr.bottom - cr.top + 8])
+    }
+    cand.sort((a, b) => Number(b.p.id === active) - Number(a.p.id === active))
+    for (const c of cand) {
+      const lw = (c.p.el.firstElementChild as HTMLElement).offsetWidth + 10, r: [number, number, number, number] = [c.x - lw / 2, c.y - 46, c.x + lw / 2, c.y - 6]
+      const hit = taken.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])
+      const ok = c.show && !hit
+      if (ok) taken.push(r)
+      c.p.el.style.opacity = ok ? String(c.o) : '0'
     }
     const act = pins.find((q) => q.id === active && q.model)
     const dimTo = act ? Math.min(1, act.lift) : 0
