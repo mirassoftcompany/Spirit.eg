@@ -93,7 +93,7 @@ function veilWhenAway() {
   }, true)
 }
 
-// The watermark and the away-veil are kept but switched off for the client test build.
+// Watermark, copy blocking and the away-veil (shown on blur, tab switch and capture keys).
 export function protect(opts: { watermark?: boolean; veil?: boolean } = {}) {
   if (opts.watermark) mountWatermark()
   blockCopying()

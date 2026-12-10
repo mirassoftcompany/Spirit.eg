@@ -62,7 +62,7 @@ export function footer() {
 
 /** Mounts the frame around <main data-view> and calls render() now and whenever the language changes. */
 export function page(render: () => void, title: (l: Lang) => string) {
-  protect()
+  protect({ watermark: true, veil: true })
   const main = $('[data-view]')
   const draw = () => {
     document.documentElement.lang = lang
