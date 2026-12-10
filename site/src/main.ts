@@ -11,7 +11,7 @@ import { REVIEWS, POSTS, CATS, TOURS as TOUR_DATA } from './data'
 import { footer, setLang } from './shell'
 import type { Step } from './gl/map3d'
 
-protect({ watermark: true, veil: true })
+protect({ veil: true })
 gsap.registerPlugin(ScrollTrigger)
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
