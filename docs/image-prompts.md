@@ -90,6 +90,8 @@ PNG with alpha, 3:2, 8K, clean edges.
 | `hurghada.png` | `Ultra-realistic underwater photo of a colourful Red Sea coral head with orange anthias fish and a clownfish, isolated on a transparent background, PNG with alpha, 1600x2000.` |
 | `sinai.png` | `Ultra-realistic photo of Mount Sinai granite peak with Saint Catherine's Monastery at its foot, dawn pink light, isolated on a transparent background, PNG with alpha, 2000x1600.` |
 | `cairo-tower.png` | `Ultra-realistic photo of the Cairo Tower at night, lotus lattice glowing warm gold, full height, isolated on a transparent background, PNG with alpha, 1000x2400.` |
+| `alex.png` | `Ultra-realistic photo of the Citadel of Qaitbay in Alexandria, Egypt, as a standalone miniature: the square limestone keep with its corner towers and crenellated outer walls, three-quarter view, warm golden hour light, standing on a small rocky outcrop with a thin rim of turquoise sea foam at its base, isolated on a transparent background, PNG with alpha, crisp edges, 1600x2000.` |
+| `siwa.png` | `Ultra-realistic photo of the ruined mud-brick fortress town of Shali in Siwa Oasis, Egypt, as a standalone miniature: honey-coloured crumbling towers on a small hill, three or four date palms at its foot, three-quarter view, warm golden hour light, a small patch of sand and salt crust at its base, isolated on a transparent background, PNG with alpha, crisp edges, 1600x2000.` |
 
 ---
 
@@ -150,3 +152,12 @@ luxurious mood, warm gold tones balanced by deep teal water and shadows, sharp d
 full-frame camera 24mm lens, f/8. No people in close-up, no text, no watermark, no vehicles. 3:2, 8K.
 ```
 ابعتهم بنفس الأسماء وأنا هحطهم في `site/public/img/p/` (نسخة كبيرة ونسخة صغيرة) وأربطهم بالصفحتين.
+
+`sim.png` (صورة اختيار "شريحة SIM و Wi-Fi" في صفحة الإضافات، 2400×1600):
+```
+Ultra-realistic lifestyle photograph, close-up of a traveller's hand holding a smartphone showing a map, a small
+pocket Wi-Fi router and a SIM card pack resting on a wooden café table, blurred Cairo street with warm evening lights
+and a minaret in the background, shallow depth of field, warm gold and deep teal tones, luxurious calm mood.
+No readable text or logos on screens or packaging, no faces, no watermark. 3:2, 8K.
+```
+

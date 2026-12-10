@@ -47,7 +47,7 @@ export const PLACES: PlaceInfo[] = [
     permit: { need: false, note: J('日時指定の入場券を事前に手配します。', 'We book timed tickets in advance.') },
   },
   {
-    id: 'alex', ll: [29.92, 31.2], fee: 3500, days: 1,
+    id: 'alex', ll: [29.92, 31.2], img: 'alex', fee: 3500, days: 1,
     name: J('アレクサンドリア', 'Alexandria'), area: J('地中海沿岸', 'Mediterranean coast'),
     lead: J('アレクサンドロス大王が築いた、地中海の港町。', 'The Mediterranean port founded by Alexander the Great.'),
     history: J('紀元前331年にアレクサンドロス大王が建設し、プトレマイオス朝の都として栄えました。古代の大図書館と大灯台で知られ、現在は新図書館アレクサンドリナが街の象徴です。',
@@ -58,7 +58,7 @@ export const PLACES: PlaceInfo[] = [
     permit: { need: false, note: J('許可は不要です。', 'No permit needed.') },
   },
   {
-    id: 'siwa', ll: [25.52, 29.2], fee: 2000, days: 3, far: 'desert',
+    id: 'siwa', ll: [25.52, 29.2], img: 'siwa', fee: 2000, days: 3, far: 'desert',
     name: J('シーワ・オアシス', 'Siwa Oasis'), area: J('西方砂漠', 'Western Desert'),
     lead: J('塩湖とヤシの森に囲まれた、砂漠の村。', 'A desert village between salt lakes and palm groves.'),
     history: J('リビア国境に近いオアシスで、アレクサンドロス大王が神託を受けたアメン神殿が残ります。独自のベルベル文化と、泥レンガの旧市街シャリが見どころです。',

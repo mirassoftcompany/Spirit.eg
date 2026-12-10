@@ -167,8 +167,8 @@ export interface Place {
 
 export const PLACES: Place[] = [
   { id: 'cairo', img: 'sunpyr', ll: [31.2, 30.0], ja: 'カイロ・ギザ', en: 'Cairo & Giza', dja: 'ピラミッド、スフィンクス、大エジプト博物館', den: 'Pyramids, the Sphinx, Grand Egyptian Museum', side: 'r' },
-  { id: 'alex', ll: [29.9, 31.2], ja: 'アレクサンドリア', en: 'Alexandria', dja: '地中海の港町と新図書館', den: 'Mediterranean port and its new library', side: 'l' },
-  { id: 'siwa', ll: [25.52, 29.2], ja: 'シーワ・オアシス', en: 'Siwa Oasis', dja: '塩湖とヤシの森の砂漠の村', den: 'Salt lakes and palm groves in the desert', side: 'r' },
+  { id: 'alex', img: 'alex', ll: [29.9, 31.2], ja: 'アレクサンドリア', en: 'Alexandria', dja: '地中海の港町と新図書館', den: 'Mediterranean port and its new library', side: 'l' },
+  { id: 'siwa', img: 'siwa', ll: [25.52, 29.2], ja: 'シーワ・オアシス', en: 'Siwa Oasis', dja: '塩湖とヤシの森の砂漠の村', den: 'Salt lakes and palm groves in the desert', side: 'r' },
   { id: 'white', img: 'white', ll: [28.1, 27.3], ja: '白砂漠', en: 'White Desert', dja: '白い岩が並ぶ星空のキャンプ', den: 'Chalk rocks and a night under the stars', side: 'r' },
   { id: 'sinai', img: 'desertnight', ll: [34.3, 27.95], ja: 'シナイ山・紅海', en: 'Sinai & Red Sea', dja: 'シナイ山の星空と、頂上で迎える日の出', den: 'Starry nights and sunrise on Mount Sinai', side: 'r' },
   { id: 'hurghada', img: 'reef', ll: [33.8, 27.25], ja: 'フルガダ', en: 'Hurghada', dja: '紅海のビーチリゾート', den: 'Red Sea beach resort', side: 'r' },
