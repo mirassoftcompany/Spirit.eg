@@ -1,3 +1,4 @@
+import { caravan } from './caravan'
 import './style.css'
 import './sub.css'
 import 'lenis/dist/lenis.css'
@@ -410,6 +411,21 @@ if (reduce) {
 } else {
   const ease = 'expo.out'
   dust()
+  const front = $('[data-caravan]')
+  if (getComputedStyle(front).display !== 'none') {
+    const toggle = caravan(front, 'img/p/camels.mp4')
+    if (toggle) {
+      document.addEventListener('visibilitychange', toggle)
+      // the caravan crosses the dune slowly, fading in and out at either end
+      const walk = $('.h-walk')
+      const go = () => gsap.timeline({ repeat: -1 })
+        .fromTo(walk, { xPercent: 22 }, { xPercent: -22, duration: 26, ease: 'none' }, 0)
+        .fromTo(walk, { opacity: 0 }, { opacity: 1, duration: 2.5, ease: 'none' }, 0)
+        .to(walk, { opacity: 0, duration: 2.5, ease: 'none' }, 23.5)
+      const wait = new MutationObserver(() => { if (front.classList.contains('live')) { wait.disconnect(); gsap.timeline().to(walk, { opacity: 0, duration: 0.6 }).add(go) } })
+      wait.observe(front, { attributes: true, attributeFilter: ['class'] })
+    }
+  }
   gsap.timeline({ defaults: { ease } })
     .from('.loader-line', { scaleX: 0, duration: 0.7, ease: 'power3.inOut' })
     .from('.loader-mark b', { y: 20, opacity: 0, duration: 0.6 }, '-=0.3')
