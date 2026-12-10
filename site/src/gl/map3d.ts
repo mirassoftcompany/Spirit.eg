@@ -241,7 +241,7 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
   const MW = mobile ? 7.2 : 7 // width of a miniature render on the map
   const meta = (id: string) => (minis[id] ? { top: HOVER + MW * minis[id].aspect * (1 - minis[id].base), center: HOVER * 0.7 + MW * minis[id].aspect * (0.55 - minis[id].base) } : META[id])
   function ensure(p: Pin) {
-    if (p.model || !META[p.id]) return
+    if (p.model || (!META[p.id] && !minis[p.id])) return
     const m = minis[p.id] ? buildMini(minis[p.id].src, MW, minis[p.id].aspect, minis[p.id].base) : buildLandmark(p.id, glow); if (!m) return
     m.group.position.copy(p.pos).setY(p.pos.y + PH); m.group.visible = false; m.group.scale.setScalar(0.001)
     scene.add(m.group); p.model = m
@@ -304,7 +304,7 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
       p.ring.scale.setScalar(1 + k * (1.5 + p.on * 2)); (p.ring.material as THREE.MeshBasicMaterial).opacity = (1 - k) * (0.4 + p.on * 0.6)
       p.beam.scale.y = 0.6 + p.on * 0.9; p.mat.uniforms.uO.value = 0.3 + p.on * 0.9
       p.spr.position.y = 2.4 * (0.6 + p.on * 0.9); p.spr.scale.setScalar(0.9 + p.on * 1.4)
-      const want3 = p.id === active && META[p.id] ? 1 : 0
+      const want3 = p.id === active && (META[p.id] || minis[p.id]) ? 1 : 0
       if (want3 && !p.model) { ensure(p); prefetch(p.id) }
       p.lift += (want3 - p.lift) * kf(want3 ? 0.09 : 0.16); if (!want3 && p.lift < 0.04) p.lift = 0
       let top = p.spr.position.y + 0.3
@@ -322,12 +322,12 @@ export async function createMap(canvas: HTMLCanvasElement, labels: HTMLElement, 
         top = Math.max(top, p.pos.y + PH + m.top * e * MS(p.id) + 0.4)
         p.beam.visible = p.spr.visible = p.lift < 0.3
       }
-      if (active && META[active] && p.id !== active) p.beam.visible = p.spr.visible = false
+      if (active && (META[active] || minis[active]) && p.id !== active) p.beam.visible = p.spr.visible = false
       else if (!p.model) p.beam.visible = p.spr.visible = true
       v.copy(p.pos).setY(top).project(camera)
       const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h
       p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
-      const show = v.z < 1 && !(active && META[active] && p.id !== active)
+      const show = v.z < 1 && !(active && (META[active] || minis[active]) && p.id !== active)
       cand.push({ p, x, y, show, o: Math.min(1, 0.35 + p.on) })
       p.el.classList.toggle('on', p.id === active)
     }

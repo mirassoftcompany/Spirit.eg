@@ -112,6 +112,8 @@ $('[data-tours]').innerHTML = TOURS.map((x, i) => `
 // any other place falls back to the procedural 3D model.
 const MINIS: Record<string, { src: string; aspect: number; base: number }> = {
   cairo: { src: 'img/m/giza.webp', aspect: 0.656, base: 0.364 },
+  alex: { src: 'img/m/alex.webp', aspect: 0.617, base: 0.34 },
+  siwa: { src: 'img/m/siwa.webp', aspect: 0.71, base: 0.24 },
   white: { src: 'img/m/white.webp', aspect: 0.77, base: 0.339 },
   luxor: { src: 'img/m/luxor.webp', aspect: 0.973, base: 0.311 },
   aswan: { src: 'img/m/aswan.webp', aspect: 0.676, base: 0.359 },

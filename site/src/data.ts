@@ -362,7 +362,7 @@ export const OPTIONS: Option[] = [
   { id: 'camp', img: 'milkyway', price: 45000, unit: PP, name: J('白砂漠キャンプ1泊', 'One night in the White Desert'), desc: J('4WDで砂漠へ。焚き火の夕食と星空。', 'By 4WD into the desert, with a campfire dinner and the stars.') },
   { id: 'photo', img: 'sunpyr', price: 60000, unit: GR, name: J('専属フォトグラファー', 'Private photographer'), desc: J('ピラミッドで半日撮影。データ100枚以上。', 'A half-day shoot at the pyramids; over 100 edited photos.') },
   { id: 'fast', img: 'tower', price: 7000, unit: PP, name: J('空港ファストトラック', 'Airport fast track'), desc: J('入国審査とビザ取得をスタッフがサポート。', 'Our staff help you through the visa and passport queues.') },
-  { id: 'sim', price: 3000, unit: PP, name: J('現地SIM・Wi-Fi', 'Local SIM or Wi-Fi'), desc: J('到着時にお渡し。データ20GB。', 'Handed over on arrival, 20 GB of data.') },
+  { id: 'sim', img: 'sim', price: 3000, unit: PP, name: J('現地SIM・Wi-Fi', 'Local SIM or Wi-Fi'), desc: J('到着時にお渡し。データ20GB。', 'Handed over on arrival, 20 GB of data.') },
 ]
 
 /* ================= cancellation ================= */
