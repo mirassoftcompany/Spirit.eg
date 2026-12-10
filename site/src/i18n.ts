@@ -82,7 +82,7 @@ const ja: Record<string, string> = {
   'foot.tagline': 'エジプト専門の日本語ツアー',
   'foot.company': '会社情報', 'foot.privacy': 'プライバシーポリシー', 'foot.legal': '特定商取引法に基づく表記',
   'foot.cancel': 'キャンセルポリシー', 'foot.faq': 'よくある質問',
-  'foot.credit': '写真: Unsplash・Wikimedia Commons（仮素材）',
+  'foot.credit': '写真: Unsplash（仮素材）',
 }
 
 const en: Record<string, string> = {
@@ -165,7 +165,7 @@ const en: Record<string, string> = {
   'foot.tagline': 'Japanese-language tours of Egypt',
   'foot.company': 'About us', 'foot.privacy': 'Privacy', 'foot.legal': 'Legal notice',
   'foot.cancel': 'Cancellation policy', 'foot.faq': 'FAQ',
-  'foot.credit': 'Photos: Unsplash, Wikimedia Commons (stand-ins)',
+  'foot.credit': 'Photos: Unsplash (stand-ins)',
 }
 
 export const dict: Record<Lang, Record<string, string>> = { ja, en }

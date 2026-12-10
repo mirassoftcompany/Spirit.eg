@@ -87,10 +87,10 @@ html[lang="ja"] .pcard-k { font-family: var(--f-body); letter-spacing: .14em; }
 .tsec-b { display: grid; gap: 18px; padding-left: 46px; }
 .day { display: grid; gap: 10px; }
 .day-h { display: flex; align-items: baseline; gap: 14px; }
-.day-h b { font: 600 12px/1 var(--f-latin); letter-spacing: .24em; color: var(--nile); }
+.day-h b { flex: none; white-space: nowrap; font: 600 12px/1 var(--f-latin); letter-spacing: .24em; color: var(--nile); }
 .day-h h3 { font: 700 18px/1.5 var(--f-display); }
 .itin { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; border-collapse: separate; border-spacing: 0; }
-.itin td:first-child { width: 80px; font-family: var(--f-latin); color: var(--gold-2); }
+.itin td:first-child { width: 96px; white-space: nowrap; font-family: var(--f-latin); color: var(--gold-2); }
 .itin td:last-child { width: 130px; color: var(--muted); font-size: 13px; }
 .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .ticks li { position: relative; padding-left: 30px; font-size: 15px; }
@@ -248,12 +248,14 @@ a.pin:hover text, .pin.on text { fill: var(--gold-2); }
 .dt th { background: #efe5d2; font-weight: 600; width: 28%; }
 .dt thead th { background: #2a2116; color: #f7f1e6; width: auto; font-weight: 500; letter-spacing: .1em; }
 .sched { table-layout: fixed; }
-.sched .w-d { width: 22%; } .sched .w-t { width: 10%; } .sched .w-m { width: 18%; }
-.doc { min-width: 0; overflow-wrap: anywhere; }
+.sched .w-d { width: 22%; } .sched .w-t { width: 13%; } .sched .w-m { width: 18%; }
+.doc { min-width: 0; overflow-wrap: break-word; }
+html[lang="ja"] .doc { overflow-wrap: anywhere; }
 .sched .c-d { background: #f1e8d6; }
-.sched .c-d b { display: block; }
+.sched .c-d b { display: block; white-space: nowrap; }
+.sched .c-d b i { font-style: normal; }
 .sched .c-d small { display: block; font-size: 12px; color: #6d5c44; line-height: 1.5; margin-top: 2px; }
-.sched .c-t { font-family: var(--f-latin); }
+.sched .c-t { font-family: var(--f-latin); white-space: nowrap; }
 .sched .c-m { color: #6d5c44; }
 .price td:last-child { text-align: right; width: 180px; white-space: nowrap; }
 .price .sum td { font-weight: 800; font-size: 16px; background: #efe5d2; border-top: 2px solid #2a2116; }
@@ -313,13 +315,17 @@ a.pin:hover text, .pin.on text { fill: var(--gold-2); }
 @media (max-width: 620px) {
   .posts, .tour-grid.three, .why-grid.three { grid-template-columns: 1fr; }
   .itin thead { display: none; }
-  .itin tr { display: grid; grid-template-columns: 64px 1fr; }
+  .itin tr { display: grid; grid-template-columns: 88px 1fr; }
   .itin td { border: 0; padding: 10px 14px; }
   .itin td:last-child { grid-column: 2; width: auto; padding-top: 0; }
   .itin tr + tr { border-top: 1px solid rgba(217, 178, 106, .12); }
   .doc { padding: 22px 14px; font-size: 13px; }
   .doc-wrap .wrap { padding: 0 12px; }
-  .sched .w-d { width: 27%; } .sched .w-t { width: 16%; } .sched .w-m { width: 19%; }
+  .sched .w-d { width: 25%; } .sched .w-t { width: 18%; } .sched .w-m { width: 22%; }
+  .doc .sched thead th { font-size: 11px; letter-spacing: 0; padding-inline: 5px; }
+  .doc .sched .c-t { padding-inline: 5px; }
+  .sched .c-t { font-size: 11px; letter-spacing: 0; }
+  .sched .c-d b i { display: block; font-size: 11px; }
   .dt { font-size: 12px; }
   .price td:last-child { width: auto; }
   .dt th, .dt td { padding: 6px 6px; }

@@ -56,7 +56,7 @@ export function footer() {
       </div>
       <nav class="foot-cols" aria-label="Footer">${cols}</nav>
     </div>
-    <div class="wrap foot-base"><span>© 2026 Spirit Egypt Tours</span><span>${lang === 'ja' ? '写真: Unsplash・Wikimedia Commons（仮素材）' : 'Photos: Unsplash, Wikimedia Commons (stand-ins)'}</span></div>
+    <div class="wrap foot-base"><span>© 2026 Spirit Egypt Tours</span><span>${lang === 'ja' ? '写真: Unsplash（仮素材）' : 'Photos: Unsplash (stand-ins)'}</span></div>
   </footer>`
 }
 

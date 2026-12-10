@@ -127,24 +127,26 @@ light reflections. No text, no people close up, 16:9, 8K.
 ---
 
 ## 5) صور صفحات الأماكن الناقصة
-صفحتين لسه من غير صورة (ظاهر مكانها "写真準備中"). كل صورة مقاس 2400×1600، JPG أو PNG، من غير نص.
+صفحتين من غير صورة (ظاهر مكانها "写真準備中"). المقاس 2400×1600 (3:2)، PNG، من غير أي نص أو علامة مائية. سيب مساحة هادية في التلت الشمال لأن الموقع بيحط العنوان فوق الصورة.
 
 `alex.png` (الإسكندرية):
 ```
-Ultra-realistic travel photograph of Alexandria, Egypt at golden hour: the Citadel of Qaitbay on its rocky point
-on the right third, the curved Mediterranean corniche and the Bibliotheca Alexandrina's tilted disc roof in the soft
-distance on the left, turquoise sea with gentle waves, a few blue fishing boats in the eastern harbour, warm low sun,
-light haze. No text, no close-up faces, 3:2, 8K.
+Ultra-realistic editorial travel photograph of Alexandria, Egypt, at blue hour just after sunset. Wide view across the
+calm Eastern Harbour: the Citadel of Qaitbay glowing with warm floodlights on its rocky point in the right third, its
+reflection on the water; the long curved corniche with a soft line of golden streetlights sweeping to the left; small
+traditional blue-and-white wooden fishing boats moored in the foreground water. Deep teal sky fading to amber at the
+horizon, first stars, gentle mist over the Mediterranean. Calm, luxurious, cinematic mood, rich teal and gold palette,
+sharp detail, natural colours, shot on full-frame camera 35mm lens, f/8, long exposure smooth water.
+No people in close-up, no text, no watermark, no modern billboards. 3:2, 8K.
 ```
 
 `siwa.png` (واحة سيوة):
 ```
-Ultra-realistic travel photograph of Siwa Oasis, Egypt at sunset: the ruined mud-brick old town of Shali on its hill
-in the center, dense date-palm groves in the foreground, a mirror-still salt lake reflecting the pink and amber sky on
-the left, golden dunes on the horizon, soft warm light. No text, no close-up faces, 3:2, 8K.
+Ultra-realistic editorial travel photograph of Siwa Oasis in Egypt's Western Desert at golden hour. Foreground: a
+still salt lake with white salt crust edges, mirror reflections of tall date palms. Middle: dense palm groves leading
+to the ruined mud-brick fortress town of Shali on its low hill, its honey-coloured walls lit by low warm sun.
+Background: golden Great Sand Sea dunes and a soft pink and amber sky with a few thin clouds. Peaceful, remote,
+luxurious mood, warm gold tones balanced by deep teal water and shadows, sharp detail, natural colours,
+full-frame camera 24mm lens, f/8. No people in close-up, no text, no watermark, no vehicles. 3:2, 8K.
 ```
-بعد ما تبعتيهم، هحطهم في `site/public/img/p/` وأربطهم بالصفحتين.
-
-**تحديث:** الصورتين اتجابوا من Wikimedia Commons (صور حقيقية برخصة مفتوحة):
-- `alex.webp`: ميناء الإسكندرية الشرقي، تصوير Sohilaali869، ملكية عامة. https://commons.wikimedia.org/wiki/File:EWUG_visit_to_the_Citadel_of_Qaitbay_-_by_Sohila_05.jpg
-- `siwa.webp`: قلعة شالي في سيوة، تصوير Michael Hermann، رخصة CC BY-SA 4.0 (لازم يفضل اسم المصور مكتوب). https://commons.wikimedia.org/wiki/File:Shali_(Historic_Center_of_Siwa)_02.JPG
+ابعتهم بنفس الأسماء وأنا هحطهم في `site/public/img/p/` (نسخة كبيرة ونسخة صغيرة) وأربطهم بالصفحتين.
