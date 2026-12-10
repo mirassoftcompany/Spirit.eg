@@ -1,2 +1,16 @@
+# Link previews are welcome
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: WhatsApp
+User-agent: Twitterbot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
+User-agent: TelegramBot
+User-agent: LinkedInBot
+User-agent: Discordbot
+User-agent: SkypeUriPreview
+Allow: /
+
+# Everything else, AI crawlers included, stays out
 User-agent: *
 Disallow: /

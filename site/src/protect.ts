@@ -74,9 +74,6 @@ function veilWhenAway() {
   document.body.appendChild(veil)
   const on = () => document.documentElement.classList.add('veiled')
   const off = () => document.documentElement.classList.remove('veiled')
-  // Snipping tools and screen recorders usually take focus first.
-  addEventListener('blur', on)
-  addEventListener('focus', off)
   document.addEventListener('visibilitychange', () => (document.hidden ? on() : off()))
   document.addEventListener('keyup', (e) => {
     if (e.key === 'PrintScreen') {
@@ -85,30 +82,29 @@ function veilWhenAway() {
       setTimeout(off, 1500)
     }
   })
-  // Every capture shortcut starts with a modifier (Win+Shift+S, Cmd+Shift+3/4/5, Alt+PrtSc, Ctrl+PrtSc),
-  // so the veil goes up the moment one is pressed, before the shortcut is complete, and stays while it is held.
-  const CAPTURE = ['Meta', 'OS', 'Alt', 'Control', 'PrintScreen', 'F13']
-  let held = 0, timer = 0
+  // Capture shortcuts start with Win/Cmd or Alt (Win+Shift+S, Cmd+Shift+3/4/5, Alt+PrtSc): the veil goes up as soon as
+  // one is pressed and drops the instant it is released, so ordinary shortcuts only blink it while the key is down.
+  // With Shift in the combination (a screenshot shortcut) it stays up a little longer, until the capture is done.
+  const CAPTURE = ['Meta', 'OS', 'Alt', 'PrintScreen', 'F13']
+  let shot = false, timer = 0
   document.addEventListener('keydown', (e) => {
-    if (CAPTURE.includes(e.key) || e.metaKey || e.altKey) { held++; clearTimeout(timer); on() }
+    if (!(CAPTURE.includes(e.key) || e.metaKey || e.altKey)) return
+    if (e.shiftKey && (e.metaKey || e.key === 'Meta' || e.key === 'OS')) shot = true
+    clearTimeout(timer); on()
   }, true)
   document.addEventListener('keyup', (e) => {
     if (!CAPTURE.includes(e.key)) return
-    held = 0; clearTimeout(timer); timer = window.setTimeout(() => { if (!held && document.hasFocus()) off() }, 1200)
+    clearTimeout(timer)
+    if (shot) { shot = false; timer = window.setTimeout(off, 1200) } else off()
   }, true)
-  // Snipping and capture tools are reached with the mouse: hide the page as soon as the pointer leaves it.
-  if (matchMedia('(pointer: fine)').matches) {
-    document.documentElement.addEventListener('mouseleave', on)
-    document.documentElement.addEventListener('mouseenter', () => { if (!held && document.hasFocus()) off() })
-  }
 }
 
-// Watermark, copy blocking and the away-veil (shown on blur, tab switch and capture keys).
+// Watermark, copy blocking and the away-veil (shown on tab switch and capture keys).
 // Automated browsers (AI agents, scrapers, headless capture tools) get the veil and nothing else.
 function automated() {
   const n = navigator as Navigator & { webdriver?: boolean }
   const ua = n.userAgent
-  return !!n.webdriver || /HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|Electron|GPTBot|ChatGPT|Claude|Anthropic|Perplexity|bot|crawl|spider/i.test(ua)
+  return !!n.webdriver || /HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|GPTBot|ChatGPT|Claude|Anthropic|Perplexity|Bytespider|CCBot|Gemini/i.test(ua)
     || ('_phantom' in window) || ('callPhantom' in window) || ('__nightmare' in window) || ('domAutomation' in window)
 }
 
