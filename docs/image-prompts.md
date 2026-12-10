@@ -161,3 +161,17 @@ and a minaret in the background, shallow depth of field, warm gold and deep teal
 No readable text or logos on screens or packaging, no faces, no watermark. 3:2, 8K.
 ```
 
+
+## 6) فيديو سما الصفحة الأولى (Google Flow)
+- في Flow اختار **Frames to Video** وارفع `docs/flow/hero-sky-frame.jpg` كأول فريم **وكمان** كآخر فريم، علشان الفيديو يلف من غير ما يبان إنه بيعيد.
+- 16:9، 1080p، 8 ثواني، من غير صوت. اسم الملف `hero-sky.mp4`.
+- الأهرامات وكلمة EGYPT هيفضلوا طبقات فوق الفيديو، فالفيديو للسما والرمل بس.
+```
+Static locked-off camera, no camera movement, no zoom, no pan. Time-lapse of a desert sunset sky over the flat
+Egyptian desert: the pink, coral and violet clouds drift slowly and smoothly from left to right and gently change
+shape, soft light rays shimmer near the glowing orange horizon, the colours breathe subtly warmer and cooler, a faint
+heat haze ripples just above the horizon line, a few grains of sand blow softly across the foreground. Calm, majestic,
+cinematic, photoreal, natural motion, high detail. The horizon line stays exactly in the same place for the whole
+clip. No people, no animals, no buildings, no pyramids, no text, no birds, no sun disc appearing, no flicker.
+Seamless loop: the last frame matches the first frame.
+```
