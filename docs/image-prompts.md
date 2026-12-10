@@ -123,3 +123,24 @@ light reflections. No text, no people close up, 16:9, 8K.
 ---
 
 **الرفع:** ارفعهم على الدرايف في فولدر `cutouts` جوه فولدر "الياباني سياحه"، أو ضيفهم في الريبو في `site/public/img/cut/`.
+
+---
+
+## 5) صور صفحات الأماكن الناقصة
+صفحتين لسه من غير صورة (ظاهر مكانها "写真準備中"). كل صورة مقاس 2400×1600، JPG أو PNG، من غير نص.
+
+`alex.png` (الإسكندرية):
+```
+Ultra-realistic travel photograph of Alexandria, Egypt at golden hour: the Citadel of Qaitbay on its rocky point
+on the right third, the curved Mediterranean corniche and the Bibliotheca Alexandrina's tilted disc roof in the soft
+distance on the left, turquoise sea with gentle waves, a few blue fishing boats in the eastern harbour, warm low sun,
+light haze. No text, no close-up faces, 3:2, 8K.
+```
+
+`siwa.png` (واحة سيوة):
+```
+Ultra-realistic travel photograph of Siwa Oasis, Egypt at sunset: the ruined mud-brick old town of Shali on its hill
+in the center, dense date-palm groves in the foreground, a mirror-still salt lake reflecting the pink and amber sky on
+the left, golden dunes on the horizon, soft warm light. No text, no close-up faces, 3:2, 8K.
+```
+بعد ما تبعتيهم، هحطهم في `site/public/img/p/` وأربطهم بالصفحتين.

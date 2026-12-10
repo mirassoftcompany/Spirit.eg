@@ -26,25 +26,28 @@
       <span class="brand-name">SPIRIT EGYPT<small>TOURS · スピリット</small></span>
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#places" data-i18n="nav.places">名所</a>
-      <a href="#nile" data-i18n="nav.nile">ナイルの旅</a>
-      <a href="#tours" data-i18n="nav.tours">ツアー</a>
-      <a href="#contact" data-i18n="nav.journal">ジャーナル</a>
+      <a href="tours.html" data-i18n="nav.tours">ツアー</a>
+      <a href="places.html" data-i18n="nav.places">名所</a>
+      <a href="planner.html" data-i18n="nav.planner">オーダーメイド</a>
+      <a href="blog.html" data-i18n="nav.journal">ジャーナル</a>
+      <a href="faq.html" data-i18n="nav.faq">Q&amp;A</a>
     </nav>
     <div class="nav-end">
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ja" aria-pressed="true">JP</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-gold btn-sm nav-cta" href="#contact" data-i18n="nav.cta">無料相談</a>
+      <a class="btn btn-gold btn-sm nav-cta" href="apply.html" data-i18n="nav.cta">申し込む</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-i18n-aria="nav.menu" aria-label="メニュー"><span></span><span></span></button>
     </div>
   </header>
   <div class="mobile-menu" id="mobile-menu" hidden>
-    <a href="#places" data-i18n="nav.places">名所</a>
-    <a href="#nile" data-i18n="nav.nile">ナイルの旅</a>
-    <a href="#tours" data-i18n="nav.tours">ツアー</a>
-    <a class="btn btn-gold" href="#contact" data-i18n="nav.cta">無料相談</a>
+    <a href="tours.html" data-i18n="nav.tours">ツアー</a>
+    <a href="places.html" data-i18n="nav.places">名所</a>
+    <a href="planner.html" data-i18n="nav.planner">オーダーメイド</a>
+    <a href="blog.html" data-i18n="nav.journal">ジャーナル</a>
+    <a href="faq.html" data-i18n="nav.faq">Q&amp;A</a>
+    <a class="btn btn-gold" href="apply.html" data-i18n="nav.cta">申し込む</a>
   </div>
 
   <main id="main">
@@ -66,7 +69,7 @@
           <p class="kicker" data-i18n="hero.kicker">エジプト専門・日本語ガイド同行</p>
           <h1 class="h1" data-i18n="hero.title"></h1>
           <div class="actions">
-            <a class="btn btn-gold" href="#tours"><span data-i18n="hero.primary">ツアーを探す</span><i class="arrow" aria-hidden="true"></i></a>
+            <a class="btn btn-gold" href="tours.html"><span data-i18n="hero.primary">ツアーを探す</span><i class="arrow" aria-hidden="true"></i></a>
             <a class="btn btn-glass" href="#contact" data-i18n="hero.secondary">旅の相談をする</a>
           </div>
         </div>
@@ -241,6 +244,26 @@
       </div>
     </section>
 
+    <!-- VOICES + NEWS -->
+    <section class="sec voices">
+      <div class="wrap">
+        <div class="sec-head split">
+          <div><p class="label" data-i18n="rev.label"></p><h2 class="h2" data-i18n="rev.title"></h2></div>
+          <p class="sec-lead note" data-i18n="rev.note"></p>
+        </div>
+        <div class="reviews" data-reviews></div>
+      </div>
+    </section>
+    <section class="sec alt">
+      <div class="wrap">
+        <div class="sec-head split">
+          <div><p class="label" data-i18n="news.label"></p><h2 class="h2" data-i18n="news.title"></h2></div>
+          <a class="more" href="blog.html"><span data-i18n="news.all"></span><i class="arrow" aria-hidden="true"></i></a>
+        </div>
+        <div class="posts" data-news></div>
+      </div>
+    </section>
+
     <!-- CONTACT -->
     <section class="contact" id="contact">
       <img class="contact-bg" src="img/p/nilesun.webp" alt="" loading="lazy" decoding="async">
@@ -250,6 +273,7 @@
           <p class="label" data-i18n="cta.label"></p>
           <h2 class="h2" data-i18n="cta.title"></h2>
           <p data-i18n="cta.body"></p>
+          <a class="btn btn-glass" href="apply.html"><span data-i18n="cta.apply"></span><i class="arrow" aria-hidden="true"></i></a>
         </div>
         <form class="glass form" data-form novalidate>
           <label><span data-i18n="form.name"></span><input name="name" autocomplete="name" required></label>

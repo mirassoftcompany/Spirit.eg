@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import JavaScriptObfuscator from 'javascript-obfuscator'
+import { resolve } from 'node:path'
 
 // Light obfuscation for the concept preview: names and strings are hidden,
 // but no control-flow flattening, so the animation code stays fast.
@@ -37,5 +38,28 @@ function obfuscateCode(code: string) {
 export default defineConfig({
   base: './',
   plugins: process.env.NO_OBF ? [] : [obfuscate()],
-  build: { sourcemap: false },
+  build: {
+    sourcemap: false,
+    rollupOptions: {
+      input: {
+        index: resolve(__dirname, 'index.html'),
+        tours: resolve(__dirname, 'tours.html'),
+        tour: resolve(__dirname, 'tour.html'),
+        places: resolve(__dirname, 'places.html'),
+        place: resolve(__dirname, 'place.html'),
+        planner: resolve(__dirname, 'planner.html'),
+        options: resolve(__dirname, 'options.html'),
+        cancel: resolve(__dirname, 'cancel.html'),
+        faq: resolve(__dirname, 'faq.html'),
+        blog: resolve(__dirname, 'blog.html'),
+        post: resolve(__dirname, 'post.html'),
+        apply: resolve(__dirname, 'apply.html'),
+        contract: resolve(__dirname, 'contract.html'),
+        contact: resolve(__dirname, 'contact.html'),
+        about: resolve(__dirname, 'about.html'),
+        privacy: resolve(__dirname, 'privacy.html'),
+        legal: resolve(__dirname, 'legal.html'),
+      },
+    },
+  },
 })

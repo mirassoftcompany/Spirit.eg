@@ -1,4 +1,5 @@
 import './style.css'
+import './sub.css'
 import 'lenis/dist/lenis.css'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -6,6 +7,8 @@ import Lenis from 'lenis'
 import { applyLang, dict, type Lang } from './i18n'
 import { PLACES } from './map'
 import { protect } from './protect'
+import { REVIEWS, POSTS, CATS, TOURS as TOUR_DATA } from './data'
+import { footer, setLang } from './shell'
 import type { Step } from './gl/map3d'
 
 protect()
@@ -93,7 +96,7 @@ const TOURS = [
   { k: 'nile', im: 'cruise' }, { k: 'private', im: 'hatshepsut' }, { k: 'free', im: 'milkyway' },
 ]
 $('[data-tours]').innerHTML = TOURS.map((x, i) => `
-  <a class="tour" href="#contact">
+  <a class="tour" href="tour.html?id=${x.k}">
     <img src="${img(x.im)}" alt="" loading="lazy" decoding="async">
     <span class="tour-no">0${i + 1}</span>
     <div class="tour-info">
@@ -138,7 +141,7 @@ function renderCard(i: number) {
     const p = PLACES.find((x) => x.id === s.id)!
     card.innerHTML = `<figure class="m3-fig"><img src="${img(p.img! + '-s')}" alt=""></figure>
       <div class="m3-body">${n}<p class="m3-k">${lang === 'ja' ? p.en : p.ja}</p><h3>${lang === 'ja' ? p.ja : p.en}</h3><p>${lang === 'ja' ? p.dja : p.den}</p>
-      <a class="btn btn-glass btn-sm" href="#contact"><span>${t('map.more')}</span><i class="arrow"></i></a></div>`
+      <a class="btn btn-glass btn-sm" href="place.html?id=${p.id}"><span>${t('map.more')}</span><i class="arrow"></i></a></div>`
   }
   $$('li', $('[data-m3-rail]')).forEach((li, k) => li.classList.toggle('on', k === i))
   if (!reduce) {
@@ -217,7 +220,16 @@ $('[data-next]').addEventListener('click', () => goDest((active + 1) % DEST.leng
 $('[data-prev]').addEventListener('click', () => goDest((active - 1 + DEST.length) % DEST.length))
 
 /* ================= language ================= */
+function renderHomeExtras() {
+  const L = (x: { ja: string; en: string }) => x[lang]
+  $('[data-reviews]').innerHTML = REVIEWS.map((r) => `<figure class="review glass"><blockquote>${L(r.text)}</blockquote><figcaption><b>${L(r.who)}</b><a href="tour.html?id=${r.tour}">${L(TOUR_DATA.find((x) => x.id === r.tour)!.name)}</a></figcaption></figure>`).join('')
+  const fmt = (d: string) => { const [y, mo, dd] = d.split('-'); return lang === 'ja' ? `${y}年${+mo}月${+dd}日` : new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) }
+  $('[data-news]').innerHTML = POSTS.slice(0, 3).map((p) => `<a class="post" href="post.html?id=${p.id}"><figure class="ph"><img src="img/p/${p.img}.webp" alt="" loading="lazy" decoding="async"></figure><div class="post-b"><p class="post-k"><span>${L(CATS[p.cat])}</span><time>${fmt(p.date)}</time></p><h3>${L(p.title)}</h3><p>${L(p.lead)}</p></div></a>`).join('')
+  setLang(lang)
+  const f = document.querySelector('footer.foot'); if (f) f.outerHTML = footer()
+}
 function renderLangBits(animate = false) {
+  renderHomeExtras()
   $('[data-tour-select]').innerHTML = [`<option>${t('form.opt0')}</option>`, ...TOURS.map((x) => `<option>${t('tour.' + x.k)}</option>`)].join('')
   renderDestCopy(active, animate)
   renderRail()

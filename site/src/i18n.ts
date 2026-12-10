@@ -3,7 +3,9 @@
 export type Lang = 'ja' | 'en'
 
 const ja: Record<string, string> = {
-  'nav.tours': 'ツアー', 'nav.places': '名所', 'nav.nile': 'ナイルの旅', 'nav.journal': 'ジャーナル', 'nav.cta': '無料相談',
+  'nav.tours': 'ツアー', 'nav.places': '名所', 'nav.nile': 'ナイルの旅', 'nav.journal': 'ジャーナル', 'nav.cta': '申し込む', 'nav.planner': 'オーダーメイド', 'nav.faq': 'Q&A',
+  'rev.label': 'お客様の声', 'rev.title': '旅を終えた方から。', 'rev.note': '※掲載中の声はデザイン用のサンプルです。公開時に実際のお客様の声に差し替えます。',
+  'news.label': '最新情報', 'news.title': 'ジャーナル', 'news.all': 'すべての記事', 'cta.apply': 'お申し込みフォームへ',
   'nav.menu': 'メニュー',
 
   'hero.kicker': 'エジプト専門・日本語ガイド同行',
@@ -19,7 +21,7 @@ const ja: Record<string, string> = {
   'intro.title': 'ピラミッドからナイル、アブシンベルまで。<br>許可証・ホテル・移動・入場券を、すべて日本語で手配します。',
 
   'map.label': '名所', 'map.title': '<span class="nw">エジプトを、</span><span class="nw">空から旅する。</span>',
-  'map.ovk': '全体図', 'map.ovt': 'ナイルに沿って、七千年の旅', 'map.ovb': 'カイロから南のアブシンベル、紅海、そして西の砂漠まで。日本語ガイドが全行程をご案内します。', 'map.more': 'この旅を相談する', 'map.hint': 'スクロールで次の名所へ',
+  'map.ovk': '全体図', 'map.ovt': 'ナイルに沿って、七千年の旅', 'map.ovb': 'カイロから南のアブシンベル、紅海、そして西の砂漠まで。日本語ガイドが全行程をご案内します。', 'map.more': '名所の詳細を見る', 'map.hint': 'スクロールで次の名所へ',
   'map.lead': 'スクロールすると、カメラが名所から名所へ飛んでいきます。',
 
   'giza.label': '第一章　ギザ',
@@ -57,7 +59,7 @@ const ja: Record<string, string> = {
   'tour.nile': 'ナイル川クルーズ', 'tour.nile.d': '4〜5日間', 'tour.nile.t': 'ルクソールとアスワンを結ぶ船旅。神殿に寄港しながら進みます。',
   'tour.private': '特別許可プライベート', 'tour.private.d': '要事前申請', 'tour.private.t': '一般公開されていない墓や遺跡を、許可を取得して少人数で。',
   'tour.free': 'オーダーメイド', 'tour.free.d': '日数自由', 'tour.free.t': '日数・行き先・ガイドの言語・人数を選ぶと、費用をお見積もりします。',
-  'tour.price': '料金はお問い合わせください', 'tour.more': '詳しく見る',
+  'tour.price': '料金・日程を見る', 'tour.more': '詳しく見る',
 
   'why.label': '選ばれる理由', 'why.title': '日本からの旅に、<br>必要なことをすべて。',
   'why.1t': '日本語ガイドが全行程に同行', 'why.1': '空港の出迎えから最終日の見送りまで、同じガイドが担当します。',
@@ -84,7 +86,9 @@ const ja: Record<string, string> = {
 }
 
 const en: Record<string, string> = {
-  'nav.tours': 'Tours', 'nav.places': 'Places', 'nav.nile': 'The Nile', 'nav.journal': 'Journal', 'nav.cta': 'Plan a trip',
+  'nav.tours': 'Tours', 'nav.places': 'Places', 'nav.nile': 'The Nile', 'nav.journal': 'Journal', 'nav.cta': 'Book now', 'nav.planner': 'Tailor-made', 'nav.faq': 'Q&A',
+  'rev.label': 'Guest voices', 'rev.title': 'From travellers who went.', 'rev.note': 'These quotes are design samples and will be replaced with real guest reviews at launch.',
+  'news.label': 'Latest', 'news.title': 'Journal', 'news.all': 'All articles', 'cta.apply': 'Go to the booking form',
   'nav.menu': 'Menu',
 
   'hero.kicker': 'Egypt, guided in Japanese',
@@ -100,7 +104,7 @@ const en: Record<string, string> = {
   'intro.title': 'From the pyramids to the Nile and Abu Simbel.<br>Permits, hotels, transfers and tickets, all arranged in Japanese.',
 
   'map.label': 'Places', 'map.title': 'Fly across Egypt.',
-  'map.ovk': 'Overview', 'map.ovt': 'Seven thousand years along the Nile', 'map.ovb': 'From Cairo south to Abu Simbel, out to the Red Sea and the Western Desert, with a Japanese-speaking guide all the way.', 'map.more': 'Plan this trip', 'map.hint': 'Scroll to the next place',
+  'map.ovk': 'Overview', 'map.ovt': 'Seven thousand years along the Nile', 'map.ovb': 'From Cairo south to Abu Simbel, out to the Red Sea and the Western Desert, with a Japanese-speaking guide all the way.', 'map.more': 'About this place', 'map.hint': 'Scroll to the next place',
   'map.lead': 'Scroll, and the camera flies from one place to the next.',
 
   'giza.label': 'Chapter one · Giza',
@@ -138,7 +142,7 @@ const en: Record<string, string> = {
   'tour.nile': 'Nile cruise', 'tour.nile.d': '4–5 days', 'tour.nile.t': 'Sail between Luxor and Aswan, docking at the temples.',
   'tour.private': 'Private permit tours', 'tour.private.d': 'Permit required', 'tour.private.t': 'Tombs and sites closed to the public, opened for small groups.',
   'tour.free': 'Tailor-made', 'tour.free.d': 'Any length', 'tour.free.t': 'Pick days, places, guide language and group size for a price.',
-  'tour.price': 'Price on request', 'tour.more': 'View tour',
+  'tour.price': 'Prices and dates', 'tour.more': 'View tour',
 
   'why.label': 'Why Spirit Egypt', 'why.title': 'Everything a trip<br>from Japan needs.',
   'why.1t': 'One Japanese-speaking guide', 'why.1': 'The same guide from airport pickup to your last day.',
