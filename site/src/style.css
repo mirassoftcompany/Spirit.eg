@@ -184,16 +184,6 @@ body.menu-open { overflow: hidden; }
   width: 31%; left: 36.5%; top: 71.5%;
   filter: drop-shadow(0 0 1px rgba(255, 190, 140, .35));
 }
-.h-walk { position: relative; will-change: transform; }
-.h-walk img { display: block; width: 100%; }
-.h-cv { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
-.h-front.live img { visibility: hidden; }
-/* contact shadow so the caravan sits on the sand */
-.h-front.live .h-walk::before {
-  content: ''; position: absolute; left: 3%; right: 1%; bottom: 3%; height: 12%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(38, 20, 10, .55), rgba(38, 20, 10, .25) 55%, transparent 100%);
-  filter: blur(3px);
-}
 .h-word {
   position: absolute; z-index: 2; left: 0; width: 100%; bottom: 43.5%;
   display: flex; justify-content: center; clip-path: inset(-80% -10% 0 -10%); padding-top: calc(var(--sw) * .04);
