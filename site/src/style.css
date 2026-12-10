@@ -501,16 +501,17 @@ html[lang="en"] .tour h3 { font-family: var(--f-latin); }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 img { -webkit-user-drag: none; pointer-events: none; }
 [data-veil] {
-  position: fixed; inset: 0; z-index: 2147483647; display: none; place-items: center; text-align: center;
+  position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; text-align: center;
   background: var(--night); color: var(--ivory);
+  visibility: hidden; pointer-events: none; will-change: transform; transform: translateZ(0); /* kept on its own layer so showing it is instant */
 }
 [data-veil] div { display: grid; gap: 8px; }
 [data-veil] b { font: 600 28px/1.2 var(--f-latin); letter-spacing: .2em; color: var(--gold-2); }
 [data-veil] span { font-size: 13px; color: var(--muted); }
-.veiled [data-veil] { display: grid; }
+.veiled [data-veil] { visibility: visible; pointer-events: auto; }
 @media print {
   body > *:not([data-veil]) { display: none !important; }
-  [data-veil] { display: grid !important; position: static; height: 100vh; }
+  [data-veil] { display: grid !important; visibility: visible !important; position: static; height: 100vh; }
 }
 
 /* ================= responsive ================= */

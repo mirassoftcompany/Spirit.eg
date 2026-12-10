@@ -85,16 +85,40 @@ function veilWhenAway() {
       setTimeout(off, 1500)
     }
   })
-  // Shift+Win+S / Cmd+Shift+3/4/5 fire keydown before the capture on some systems.
+  // Every capture shortcut starts with a modifier (Win+Shift+S, Cmd+Shift+3/4/5, Alt+PrtSc, Ctrl+PrtSc),
+  // so the veil goes up the moment one is pressed, before the shortcut is complete, and stays while it is held.
+  const CAPTURE = ['Meta', 'OS', 'Alt', 'Control', 'PrintScreen', 'F13']
+  let held = 0, timer = 0
   document.addEventListener('keydown', (e) => {
-    if ((e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(e.key.toLowerCase())) || (e.key === 'Meta' && e.shiftKey)) {
-      on(); setTimeout(off, 2500)
-    }
+    if (CAPTURE.includes(e.key) || e.metaKey || e.altKey) { held++; clearTimeout(timer); on() }
   }, true)
+  document.addEventListener('keyup', (e) => {
+    if (!CAPTURE.includes(e.key)) return
+    held = 0; clearTimeout(timer); timer = window.setTimeout(() => { if (!held && document.hasFocus()) off() }, 1200)
+  }, true)
+  // Snipping and capture tools are reached with the mouse: hide the page as soon as the pointer leaves it.
+  if (matchMedia('(pointer: fine)').matches) {
+    document.documentElement.addEventListener('mouseleave', on)
+    document.documentElement.addEventListener('mouseenter', () => { if (!held && document.hasFocus()) off() })
+  }
 }
 
 // Watermark, copy blocking and the away-veil (shown on blur, tab switch and capture keys).
+// Automated browsers (AI agents, scrapers, headless capture tools) get the veil and nothing else.
+function automated() {
+  const n = navigator as Navigator & { webdriver?: boolean }
+  const ua = n.userAgent
+  return !!n.webdriver || /HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|Electron|GPTBot|ChatGPT|Claude|Anthropic|Perplexity|bot|crawl|spider/i.test(ua)
+    || ('_phantom' in window) || ('callPhantom' in window) || ('__nightmare' in window) || ('domAutomation' in window)
+}
+
 export function protect(opts: { watermark?: boolean; veil?: boolean } = {}) {
+  if (automated()) {
+    document.documentElement.classList.add('veiled', 'locked')
+    const lock = () => { document.body.innerHTML = '<div data-veil><div><b>Mirassoft</b><span>Protected preview</span></div></div>' }
+    document.body ? lock() : addEventListener('DOMContentLoaded', lock)
+    throw new Error('protected')
+  }
   if (opts.watermark) mountWatermark()
   blockCopying()
   if (opts.veil) veilWhenAway()
