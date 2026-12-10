@@ -175,3 +175,18 @@ cinematic, photoreal, natural motion, high detail. The horizon line stays exactl
 clip. No people, no animals, no buildings, no pyramids, no text, no birds, no sun disc appearing, no flicker.
 Seamless loop: the last frame matches the first frame.
 ```
+
+## 7) فيديو الراجل والجمال (Google Flow، شاشة خضرا)
+- **Frames to Video**، وارفع `docs/flow/camels-greenscreen-frame.jpg` كأول فريم وكمان كآخر فريم.
+- 16:9، 1080p، 8 ثواني، من غير صوت. اسم الملف `camels.mp4`.
+- الخلفية الخضرا الموقع بيشيلها وهو شغال، والقافلة بتتحرك على الصفحة بالكود.
+```
+Static locked-off camera on a solid flat chroma-key green background (#00B140) that stays perfectly uniform for the
+whole clip, no shadows on it, no gradients, no scenery. A Bedouin guide in a white robe and headscarf leads three
+saddled camels tied in a line, all walking to the left at a slow, calm, natural pace. They walk in place as if the
+camera were tracking alongside them, so they stay in exactly the same position in the frame and never leave it.
+Natural, realistic walk cycle for the man and every camel, legs stepping, heads gently nodding, ropes swaying
+slightly, robe fabric moving softly. Warm golden sunset rim light from the right, matching the first frame.
+Photoreal, sharp, no motion blur, no camera movement, no zoom, no new objects, no text.
+Seamless loop: the last frame matches the first frame.
+```
