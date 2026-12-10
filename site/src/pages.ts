@@ -141,6 +141,7 @@ function placePage() {
       <article class="rv"><p class="label">${L(J('歴史', 'History'))}</p><h2 class="h3x">${L(J('どんな場所？', 'About this place'))}</h2><p class="prose">${L(p.history)}</p></article>
       <article class="rv"><p class="label">${L(J('見どころ', 'Highlights'))}</p><h2 class="h3x">${L(J('ここで見るもの', 'What to see'))}</h2><ol class="hl">${p.highlights.map((h, i) => `<li><b>${String(i + 1).padStart(2, '0')}</b>${L(h)}</li>`).join('')}</ol></article>
       <article class="rv"><p class="label">${L(J('基本情報', 'Practical'))}</p><dl class="facts">${facts.map(([k, v]) => `<div><dt>${L(k)}</dt><dd>${L(v)}</dd></div>`).join('')}</dl></article>
+      ${p.credit ? `<p class="note">${esc(p.credit)}</p>` : ''}
     </div>
     <aside class="place-side">
       <div class="map-box glass rv">${egyptMap([p.id])}</div>

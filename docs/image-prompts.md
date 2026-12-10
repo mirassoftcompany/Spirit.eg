@@ -144,3 +144,7 @@ in the center, dense date-palm groves in the foreground, a mirror-still salt lak
 the left, golden dunes on the horizon, soft warm light. No text, no close-up faces, 3:2, 8K.
 ```
 بعد ما تبعتيهم، هحطهم في `site/public/img/p/` وأربطهم بالصفحتين.
+
+**تحديث:** الصورتين اتجابوا من Wikimedia Commons (صور حقيقية برخصة مفتوحة):
+- `alex.webp`: ميناء الإسكندرية الشرقي، تصوير Sohilaali869، ملكية عامة. https://commons.wikimedia.org/wiki/File:EWUG_visit_to_the_Citadel_of_Qaitbay_-_by_Sohila_05.jpg
+- `siwa.webp`: قلعة شالي في سيوة، تصوير Michael Hermann، رخصة CC BY-SA 4.0 (لازم يفضل اسم المصور مكتوب). https://commons.wikimedia.org/wiki/File:Shali_(Historic_Center_of_Siwa)_02.JPG
